@@ -7,6 +7,7 @@
 ### Fixed
 
 - The environment popup of the Aspire secrets action opens next to the action instead of at the console caret
+- [RIDER-145166](https://youtrack.jetbrains.com/issue/RIDER-145166) Blazor WASM Hot Reload does not change the page with .NET SDK 11
 
 ## [2.10.0] - 2026-11-26
 

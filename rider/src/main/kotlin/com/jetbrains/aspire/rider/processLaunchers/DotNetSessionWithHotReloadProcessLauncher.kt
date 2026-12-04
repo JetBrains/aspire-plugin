@@ -48,6 +48,6 @@ internal abstract class DotNetSessionWithHotReloadProcessLauncher : DotNetRunnab
             return executable to null
         }
 
-        return hotReloadExtension.execute(executable, lifetime, project)
+        return hotReloadExtension.execute(executable, lifetime, project, hotReloadRunInfo)
     }
 }

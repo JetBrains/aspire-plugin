@@ -53,6 +53,7 @@ internal class WasmHostProjectSessionDebugProfileState(
             BrowserRefreshAgentManager
                 .getInstance(environment.project)
                 .startHost(
+                    projectPath.absolutePathString(),
                     dotNetExecutable.projectTfm,
                     dotNetExecutable.environmentVariables,
                     lifetime
@@ -71,8 +72,8 @@ internal class WasmHostProjectSessionDebugProfileState(
     ) = super.createWorkerRunInfo(lifetime, helper, port).apply {
         val hotReloadEnvs = HotReloadEnvironmentBuilder()
             .addDeltaApplier()
-            .addBlazorRefreshClient()
-            .setBlazorRefreshServerUrls(browserRefreshHost.wsUrls, browserRefreshHost.serverKey)
+            .addBlazorRefreshClient(browserRefreshHost.client)
+            .addBlazorGatewayRoute(browserRefreshHost.client)
             .build()
         commandLine.environment.putAll(hotReloadEnvs)
     }
