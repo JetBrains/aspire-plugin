@@ -8,6 +8,10 @@
 
 - Action to attach to the interactive terminal of an Aspire resource with `WithTerminal()`
 
+### Changed
+
+- [RIDER-145975](https://youtrack.jetbrains.com/issue/RIDER-145975) Open the Aspire secrets of an AppHost directly when only one environment is available
+
 ### Fixed
 
 - The environment popup of the Aspire secrets action opens next to the action instead of at the console caret

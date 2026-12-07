@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
 /**
  * Opens the Aspire secrets file of the AppHost for an environment that the user chooses.
  *
+ * If the AppHost has a single secrets file, the action opens it without asking for the environment.
  * If the AppHost has no secrets files, the action tells the user so.
  *
  * See: https://aspire.dev/reference/cli/commands/aspire-secret-path/
@@ -45,7 +46,9 @@ internal class OpenAppHostSecretsAction : AspireAppHostBaseAction() {
                 return@launch
             }
 
-            val environment = chooseEnvironment(store, popupLocation) ?: return@launch
+            val environment = store.environments.singleOrNull()
+                ?: chooseEnvironment(store, popupLocation)
+                ?: return@launch
             project.service<AspireSecretsService>().openSecretsFile(store, environment)
         }
     }
