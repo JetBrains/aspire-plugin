@@ -14,12 +14,14 @@ import com.intellij.xdebugger.attach.XAttachDebuggerProvider
 import com.jetbrains.aspire.rider.AspireRiderBundle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.annotations.ApiStatus
 
 /**
  * A service responsible for attaching a debugger to a specific process.
  */
+@ApiStatus.Internal
 @Service(Service.Level.PROJECT)
-internal class AttachDebuggerService(private val project: Project) {
+class AttachDebuggerService(private val project: Project) {
     companion object {
         fun getInstance(project: Project): AttachDebuggerService = project.service()
     }
