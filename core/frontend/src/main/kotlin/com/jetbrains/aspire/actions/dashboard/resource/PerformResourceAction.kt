@@ -28,6 +28,7 @@ internal class PerformResourceAction : AspireResourceBaseAction() {
         val commands = getCommands(resourceData).filter { it.state == ResourceCommandState.Enabled }
         if (commands.isEmpty()) return
 
+        val popupLocation = JBPopupFactory.getInstance().guessBestPopupLocation(this, event)
         event.coroutineScope.launch(Dispatchers.EDT) {
             val deferredCommand = CompletableDeferred<ResourceCommand?>()
 
@@ -55,7 +56,7 @@ internal class PerformResourceAction : AspireResourceBaseAction() {
                 })
             }
 
-            popup.showInBestPositionFor(event.dataContext)
+            popup.show(popupLocation)
 
             deferredCommand.await()?.let { command ->
                 project.service<AspireResourceCommandExecutor>().executeCommand(resourceData.id, command.name)
