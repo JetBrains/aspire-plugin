@@ -5,7 +5,6 @@ package com.jetbrains.aspire.secrets
 import com.intellij.diagnostic.rethrowControlFlowException
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
-import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.diagnostic.debug
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.fileEditor.FileEditorManager
@@ -25,6 +24,7 @@ import com.jetbrains.aspire.cli.AspireCliLocator
 import com.jetbrains.aspire.cli.AspireCliNotifications
 import com.jetbrains.aspire.cli.readLimitedText
 import com.jetbrains.aspire.cli.stop
+import com.jetbrains.aspire.util.addActionIfRegistered
 import com.jetbrains.aspire.worker.AspireAppHostId
 import com.jetbrains.aspire.worker.AspirePath
 import com.jetbrains.aspire.worker.AspireWorker
@@ -195,7 +195,7 @@ internal class AspireSecretsServiceImpl(private val project: Project) : AspireSe
             NotificationType.ERROR,
         )
         if (suggestCliUpdate) {
-            notification.addAction(ActionManager.getInstance().getAction("Aspire.UpdateCli"))
+            notification.addActionIfRegistered("Aspire.UpdateCli")
         }
         notification.notify(project)
     }

@@ -7,6 +7,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.components.service
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionProfile
+import org.jetbrains.annotations.ApiStatus
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
 import kotlin.io.path.absolutePathString
@@ -18,8 +19,9 @@ import kotlin.io.path.absolutePathString
  *
  * @see DotNetSessionProfile
  */
+@ApiStatus.Internal
 @Service(Service.Level.PROJECT)
-internal class SessionProfileModeService(private val project: Project) {
+class SessionProfileModeService(private val project: Project) {
     companion object {
         fun getInstance(project: Project): SessionProfileModeService = project.service()
     }

@@ -10,8 +10,9 @@
 | `core.frontend` | Settings UI, help, and dashboard actions shared by Services and Rider | `shared` + `core` |
 | `services.frontend` | Aspire Services View UI and view models                 | `shared` + `core` + `core.frontend` + Services View plugin |
 | `services.backend` | Backend side of the Services View (empty; will host the RPC implementation) | `shared` + `core` |
-| `rider`    | Rider-specific: orchestration, debugging, launch cfg             | `shared` + `core` + `core.frontend` |
-| `diagram`  | Architecture visualization (bundled Diagram plugin dependency)   | `shared`   |
+| `rider`    | Rider-specific: orchestration, debugging, launch cfg             | `shared` + `core` |
+| `rider.frontend` | Rider-specific dashboard actions (attach debugger, secrets in Solution Explorer) | `shared` + `core` + `core.frontend` + `rider` |
+| `diagram`  | Architecture visualization (bundled Diagram plugin dependency)   | `shared` + `core.frontend` (action groups) |
 | `docker`   | Docker container integration                                     | `core`     |
 | `database` | Database connection support                                      | `core`     |
 | `opentelemetry` | OpenTelemetry integration scaffolding (no services yet)      | `shared` + `core` + OpenTelemetry plugin |

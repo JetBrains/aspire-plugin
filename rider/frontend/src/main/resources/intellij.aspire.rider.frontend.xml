@@ -1,0 +1,25 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.frontend"/>
+        <module name="intellij.aspire.shared"/>
+        <module name="intellij.aspire.core"/>
+        <module name="intellij.aspire.core.frontend"/>
+        <module name="intellij.aspire.rider"/>
+    </dependencies>
+
+    <resource-bundle>messages.AspireRiderFrontendBundle</resource-bundle>
+
+    <actions>
+        <action id="Aspire.Resource.Attach"
+                class="com.jetbrains.aspire.rider.actions.dashboard.resource.AttachToProjectResourceAction"
+                icon="AllIcons.Debugger.AttachToProcess">
+            <add-to-group group-id="Aspire.Resource" relative-to-action="Aspire.Resource.Rebuild"
+                          anchor="after"/>
+            <override-text place="GoToAction"/>
+        </action>
+        <reference ref="Aspire.Host.Secrets">
+            <add-to-group group-id="SolutionExplorerPopupMenu.Tools" relative-to-action="Rider.Web.DotNetUserSecrets"
+                          anchor="after"/>
+        </reference>
+    </actions>
+</idea-plugin>

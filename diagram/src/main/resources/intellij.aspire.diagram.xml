@@ -1,6 +1,7 @@
 <idea-plugin>
     <dependencies>
         <module name="intellij.aspire.shared"/>
+        <module name="intellij.aspire.core.frontend"/>
         <plugin id="com.intellij.diagram"/>
     </dependencies>
 

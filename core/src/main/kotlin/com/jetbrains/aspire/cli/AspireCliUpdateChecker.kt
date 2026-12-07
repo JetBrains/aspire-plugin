@@ -7,7 +7,6 @@ import com.intellij.execution.ExecutionException
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationType
-import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
@@ -21,6 +20,7 @@ import com.intellij.platform.eel.spawnProcess
 import com.intellij.util.text.SemVer
 import com.jetbrains.aspire.AspireCoreBundle
 import com.jetbrains.aspire.settings.AspireSettings
+import com.jetbrains.aspire.util.addActionIfRegistered
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -222,7 +222,7 @@ class AspireCliUpdateChecker(private val project: Project, cs: CoroutineScope) {
             ),
             NotificationType.WARNING,
         )
-            .addAction(ActionManager.getInstance().getAction("Aspire.UpdateCli"))
+            .addActionIfRegistered("Aspire.UpdateCli")
             .addAction(
                 NotificationAction.createSimpleExpiring(
                     AspireCoreBundle.message("notification.aspire.cli.outdated.do.not.check.action")

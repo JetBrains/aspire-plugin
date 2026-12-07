@@ -4,10 +4,10 @@ import com.intellij.ide.BrowserUtil
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationType
-import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
 import com.jetbrains.aspire.AspireCoreBundle
+import com.jetbrains.aspire.util.addActionIfRegistered
 
 internal object AspireCliNotifications {
     private const val NOTIFICATION_GROUP = "Aspire"
@@ -20,20 +20,19 @@ internal object AspireCliNotifications {
      * or install it.
      */
     fun notifyCliNotFound(project: Project) {
-        val actionManager = ActionManager.getInstance()
         Notification(
             NOTIFICATION_GROUP,
             AspireCoreBundle.message("notification.aspire.cli.not.installed.title"),
             AspireCoreBundle.message("notification.aspire.cli.not.installed.content"),
             NotificationType.WARNING,
         )
-            .addAction(actionManager.getAction(SETTINGS_ACTION_ID))
+            .addActionIfRegistered(SETTINGS_ACTION_ID)
             .addAction(
                 NotificationAction.createSimple(AspireCoreBundle.message("notification.aspire.cli.how.to.install.action")) {
                     BrowserUtil.browse(INSTALL_URL)
                 }
             )
-            .addAction(actionManager.getAction(INSTALL_ACTION_ID))
+            .addActionIfRegistered(INSTALL_ACTION_ID)
             .notify(project)
     }
 
@@ -47,7 +46,7 @@ internal object AspireCliNotifications {
             AspireCoreBundle.message("aspire.cli.invalid.path", StringUtil.escapeXmlEntities(e.configuredPath)),
             NotificationType.WARNING,
         )
-            .addAction(ActionManager.getInstance().getAction(SETTINGS_ACTION_ID))
+            .addActionIfRegistered(SETTINGS_ACTION_ID)
             .notify(project)
     }
 }
