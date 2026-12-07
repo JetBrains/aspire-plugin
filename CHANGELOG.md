@@ -16,6 +16,7 @@
 
 - The environment popup of the Aspire secrets action opens next to the action instead of at the console caret
 - [RIDER-145870](https://youtrack.jetbrains.com/issue/RIDER-145870) The plugin doesn't load in Remote Development (including WSL)
+- [RIDER-146121](https://youtrack.jetbrains.com/issue/RIDER-146121) The command popup of the Execute Custom Command resource action opens next to the action
 
 ## [2.10.0] - 2026-11-26
 
