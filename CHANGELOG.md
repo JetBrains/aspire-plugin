@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-08
+
 ### Added
 
 - Action to attach to the interactive terminal of an Aspire resource with `WithTerminal()`
@@ -873,7 +875,8 @@
 
 - Support for running and debugging of Aspire projects
 
-[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.0...HEAD
+[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.1...HEAD
+[2.10.1]: https://github.com/JetBrains/aspire-plugin/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/JetBrains/aspire-plugin/compare/2.9.11...2.10.0
 [2.9.11]: https://github.com/JetBrains/aspire-plugin/compare/2.9.10...2.9.11
 [2.9.10]: https://github.com/JetBrains/aspire-plugin/compare/2.9.9...2.9.10
