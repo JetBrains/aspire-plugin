@@ -1,0 +1,17 @@
+Aspire File run configuration count: 1
+---
+Name: apphost: http
+Type: Aspire
+Factory: Single-file AppHost
+File path: $PROJECT_DIR$/apphost.cs
+Launch settings profile name: http
+Arguments: 
+Working directory: 
+Environment variables: {}
+Use Podman: false
+Start browser on launch: false
+Start browser url: 
+Start browser is start JavaScript debugger: false
+Start browser browser name: null
+---
+Aspire CLI run configuration count: 0

@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Generate an Aspire CLI run configuration for a non-.NET AppHost (for example, `apphost.ts`) from `aspire.config.json`
+
 ### Fixed
 
 - [RIDER-146138](https://youtrack.jetbrains.com/issue/RIDER-146138) Aspire run configuration can be created with an empty target framework

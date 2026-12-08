@@ -1,0 +1,4 @@
+Aspire CLI run configuration count: 1
+---
+Name: apphost
+App host file: $PROJECT_DIR$/apphost.ts

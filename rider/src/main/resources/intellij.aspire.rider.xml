@@ -33,7 +33,6 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <postStartupActivity implementation="com.jetbrains.aspire.rider.run.AspireHostDetectionStartupActivity"/>
-        <postStartupActivity implementation="com.jetbrains.aspire.rider.run.file.AspireFileConfigurationStartupActivity"/>
         <configurationType implementation="com.jetbrains.aspire.rider.run.AspireConfigurationType"/>
         <runConfigurationProducer
                 implementation="com.jetbrains.aspire.rider.run.host.AspireHostRunConfigurationProducer"/>
@@ -48,6 +47,8 @@
 
     <extensions defaultExtensionNs="com.jetbrains.aspire">
         <appHostDetectionExtension implementation="com.jetbrains.aspire.rider.run.RiderAppHostDetectionExtension"/>
+        <appHostRunConfigurationGenerator
+                implementation="com.jetbrains.aspire.rider.run.RiderAppHostRunConfigurationGeneratorExtension"/>
 
         <startSessionRequestHandler
                 implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.DotNetStartSessionRequestHandler"/>

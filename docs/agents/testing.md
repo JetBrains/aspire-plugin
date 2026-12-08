@@ -33,7 +33,9 @@ Run only tests related to the change:
 | Changed functionality                                                                   | Integration test class             |
 |-----------------------------------------------------------------------------------------|------------------------------------|
 | Adding Aspire orchestration (`rider/orchestration`, `AddAspireTo*Action`)               | `AspireOrchestrationTests`         |
-| AppHost detection, run configuration generation (`rider/run`, `rider/launchProfiles`)   | `RunConfigurationTests`            |
+| Csproj-based run configuration generation (`rider/run`, `rider/launchProfiles`)   | `AspireHostConfigurationGenerationTests` |
+| File-based run configuration generation (`rider/run/file/AspireFileConfigurationGenerator`) | `AspireFileConfigurationGenerationTests` |
+| Run configuration generation from `aspire.config.json` (`core/run/config`, `core/run/cli`, `RiderAppHostRunConfigurationGeneratorExtension`) | `AspireCliConfigurationGenerationTests` |
 | Running an AppHost (`core/dcp`, `core/sessions`, `rider/sessions`, `rider/processLaunchers`, `rider/run/host`) | `RunningApplicationTests`          |
 | File-based AppHost (`rider/run/file`)                                                   | `RunningFileBasedApplicationTests` |
 | Running an AppHost with the Aspire CLI (`core/run/cli`)                                 | `RunningAspireCliApplicationTests` |
