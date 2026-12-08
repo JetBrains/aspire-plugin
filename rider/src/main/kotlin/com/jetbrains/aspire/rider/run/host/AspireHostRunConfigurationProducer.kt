@@ -53,13 +53,15 @@ internal class AspireHostRunConfigurationProducer : LazyRunConfigurationProducer
                     FileUtil.toSystemIndependentName(it.projectFilePath) == selectedProjectFilePath
         } ?: return false
 
+        val projectOutput = runnableProject
+            .projectOutputs
+            .firstOrNull()
+            ?: return false
+
         if (configuration.name.isEmpty()) {
             configuration.name = runnableProject.name
         }
 
-        val projectOutput = runnableProject
-            .projectOutputs
-            .firstOrNull()
         val profile = LaunchSettingsJsonService
             .getInstance(context.project)
             .getFirstOrNullLaunchProfileProfile(runnableProject)
