@@ -5,7 +5,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.jetbrains.aspire.extensions.AppHostDetectionExtension
-import com.jetbrains.aspire.run.AspireRunConfiguration
+import com.jetbrains.aspire.run.hasConfigurationForAppHost
 import org.jetbrains.annotations.ApiStatus
 import java.nio.file.Path
 
@@ -34,7 +34,5 @@ class AppHostDetectionService(private val project: Project) {
         hasConfigurationFor(appHostFile) || AppHostDetectionExtension.hasAppHost(project, appHostFile)
 
     private fun hasConfigurationFor(appHostFile: Path): Boolean =
-        RunManager.getInstance(project)
-            .allConfigurationsList
-            .any { it is AspireRunConfiguration && it.appHostFile == appHostFile }
+        RunManager.getInstance(project).hasConfigurationForAppHost(appHostFile)
 }

@@ -27,3 +27,5 @@ Start browser on launch: false
 Start browser url: https://localhost:17142
 Start browser is start JavaScript debugger: false
 Start browser browser name: null
+---
+Aspire CLI run configuration count: 0

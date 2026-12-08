@@ -1,6 +1,6 @@
 package com.jetbrains.aspire.rider.launchProfiles
 
-import com.jetbrains.aspire.rider.run.file.ASPIRE_CONFIG_JSON_NAME
+import com.jetbrains.aspire.run.config.ASPIRE_CONFIG_JSON_NAME
 import com.jetbrains.rider.model.RunnableProject
 import com.jetbrains.rider.run.configurations.controls.LaunchProfile
 import com.jetbrains.rider.run.configurations.launchSettings.LaunchSettingsJson

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 @TestSettings(sdkVersion = SdkVersion.AUTODETECT, buildTool = BuildTool.AUTODETECT)
 @Tag(TeamCityTags.General.Season)
 @Solution("DefaultAspireSolution")
-class RunConfigurationTests : PerClassSolutionTestBase() {
+class AspireHostConfigurationGenerationTests : PerClassSolutionTestBase() {
     override val solutionApiFacade: SolutionApiFacade = object : RiderSolutionApiFacade() {
         override fun waitForSolution(params: OpenSolutionParams) {
             // This may sometimes take a long time on CI agents.
@@ -30,6 +30,8 @@ class RunConfigurationTests : PerClassSolutionTestBase() {
     fun `A run configuration should be generated for an opened solution`() {
         executeWithGold(testGoldFile) { printStream ->
             dumpAspireHostRunConfigurations(project, printStream)
+            printStream.println("---")
+            dumpAspireCliRunConfigurations(project, printStream)
         }
     }
 }

@@ -39,6 +39,9 @@
         <extensionPoint qualifiedName="com.jetbrains.aspire.appHostDetectionExtension"
                         interface="com.jetbrains.aspire.extensions.AppHostDetectionExtension"
                         dynamic="true"/>
+        <extensionPoint qualifiedName="com.jetbrains.aspire.appHostRunConfigurationGenerator"
+                        interface="com.jetbrains.aspire.extensions.AppHostRunConfigurationGeneratorExtension"
+                        dynamic="true"/>
     </extensionPoints>
 
     <projectListeners>
@@ -55,6 +58,7 @@
     </projectListeners>
 
     <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.jetbrains.aspire.run.config.AspireConfigJsonStartupActivity"/>
         <projectService serviceInterface="com.jetbrains.aspire.cli.AspireCliCommandService"
                         serviceImplementation="com.jetbrains.aspire.cli.AspireCliCommandServiceImpl"/>
         <projectService serviceInterface="com.jetbrains.aspire.secrets.AspireSecretsService"

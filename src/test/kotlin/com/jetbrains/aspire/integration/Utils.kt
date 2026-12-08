@@ -6,7 +6,9 @@ import com.intellij.execution.configurations.runConfigurationType
 import com.intellij.execution.process.ProcessOutputType
 import com.intellij.openapi.project.Project
 import com.intellij.util.EnvironmentUtil
+import com.jetbrains.aspire.rider.run.file.AspireFileConfiguration
 import com.jetbrains.aspire.rider.run.host.AspireHostConfiguration
+import com.jetbrains.aspire.run.AspireRunConfiguration
 import com.jetbrains.aspire.run.cli.AspireCliConfigurationType
 import com.jetbrains.rd.platform.util.TimeoutTracker
 import com.jetbrains.rd.util.reactive.hasValue
@@ -43,6 +45,38 @@ fun dumpAspireHostRunConfigurations(project: Project, printStream: PrintStream) 
             printStream.println("Use Podman: $usePodmanRuntime")
             dumpStartBrowserParameters(startBrowserParameters, printStream)
         }
+    }
+}
+
+fun dumpAspireFileRunConfigurations(project: Project, printStream: PrintStream) {
+    val runManagerEx = RunManagerEx.getInstanceEx(project)
+    val allConfigurations = runManagerEx.allSettings.map { it.configuration }.filterIsInstance<AspireFileConfiguration>()
+    printStream.println("Aspire File run configuration count: ${allConfigurations.size}")
+    allConfigurations.forEach {
+        printStream.println("---")
+        printStream.println("Name: ${it.name}")
+        printStream.println("Type: ${it.type.displayName}")
+        printStream.println("Factory: ${it.factory?.name}")
+        with(it.parameters) {
+            printStream.println("File path: ${maskMachineSpecificPaths(project, filePath)}")
+            printStream.println("Launch settings profile name: $profileName")
+            printStream.println("Arguments: ${maskMachineSpecificPaths(project, arguments)}")
+            printStream.println("Working directory: ${maskMachineSpecificPaths(project, workingDirectory)}")
+            dumpEnvironment(project, "Environment variables", envs, printStream)
+            printStream.println("Use Podman: $usePodmanRuntime")
+            dumpStartBrowserParameters(startBrowserParameters, printStream)
+        }
+    }
+}
+
+fun dumpAspireCliRunConfigurations(project: Project, printStream: PrintStream) {
+    val runManagerEx = RunManagerEx.getInstanceEx(project)
+    val allSettings = runManagerEx.allSettings.filter { it.type.id == AspireCliConfigurationType.ID }
+    printStream.println("Aspire CLI run configuration count: ${allSettings.size}")
+    allSettings.map { it.configuration }.filterIsInstance<AspireRunConfiguration>().forEach {
+        printStream.println("---")
+        printStream.println("Name: ${it.name}")
+        printStream.println("App host file: ${maskMachineSpecificPaths(project, it.appHostFile.toString())}")
     }
 }
 
