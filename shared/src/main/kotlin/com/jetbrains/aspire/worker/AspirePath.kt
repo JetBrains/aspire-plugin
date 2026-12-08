@@ -5,4 +5,8 @@ import org.jetbrains.annotations.ApiStatus
 
 @ApiStatus.Internal
 @Serializable
-data class AppHostLogEntry(val text: String, val isStdErr: Boolean)
+@JvmInline
+value class AspirePath(val value: String) {
+    val fileName: String
+        get() = value.substringAfterLast('/').substringAfterLast('\\')
+}
