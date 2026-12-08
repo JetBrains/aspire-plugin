@@ -6,6 +6,7 @@
 .qodana
 build
 output
+/out/
 [Bb]in/
 [Oo]bj/
 *.DotSettings.user

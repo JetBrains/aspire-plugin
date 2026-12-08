@@ -4,6 +4,7 @@
 |-------------------|-----------------------------------------------------|-----------|
 | JVM unit          | `src/test/kotlin/com/jetbrains/aspire/unit/`        | JUnit 6   |
 | JVM integration   | `src/test/kotlin/com/jetbrains/aspire/integration/` | JUnit 6   |
+| UI                | `src/testUi/kotlin/com/jetbrains/aspire/` (packages mirror production) | Starter + Driver, JUnit 6 |
 | Gold files        | `testData/com/jetbrains/aspire/`                    | —         |
 | Solution fixtures | `testData/solutions/`                               | —         |
 
@@ -73,6 +74,27 @@ grep -nE "FAILED$|tests completed|What went wrong|No tests found|BUILD (SUCCESSF
 - A first run in a new worktree compiles everything (several minutes); later unit class runs take about 15 seconds.
 - `UP-TO-DATE` or `FROM-CACHE` for `test` means results from identical inputs are reused; add `--rerun` to force a
   run. Add `--fail-fast` to stop at the first failure. Don't add `clean` or `--no-daemon`.
+
+## UI tests
+
+UI tests start a real Rider with the plugin through the IntelliJ Starter and drive it with the Driver
+(https://plugins.jetbrains.com/docs/intellij/integration-tests-ui.html). Run them only on explicit user request,
+in the background with a timeout of at least 60 minutes:
+
+```bash
+./gradlew testUi --tests "com.jetbrains.aspire.services.AspireMainServiceViewContributorTest" -PtestShowStandardStreams=false > build/agent-testui.log 2>&1; echo "exit=$?"
+```
+
+- `testUi` builds the plugin with `buildPlugin` and passes it in `path.to.build.plugin`; it is not part of `test` or
+  `check`.
+- Starter downloads the public Rider installer of `ide.test.version` (the `riderVersion`) into `out/ide-tests/`
+  on the first run; test artifacts and IDE logs are under `out/ide-tests/tests/`.
+- Use `runRiderWithSolution` from `AspireUiTestRunner.kt`; it opens a copy of a `testData/solutions/` fixture
+  by its `.sln` file. The .NET SDK from the fixture's `global.json` must be installed.
+- On failure, read `log/idea.log`, `log/screenshots/` and `log/ui-hierarchy/ui.html` in the test's artifacts
+  directory. Screenshots are full-screen, so another window may cover Rider. To inspect the live UI tree for XPath
+  queries, pause the test and open the `UI Hierarchy: …` URL from the test output (usually
+  `http://localhost:11111/api/remote-driver/`).
 
 ## Environment prerequisites
 
