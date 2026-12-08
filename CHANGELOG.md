@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- [RIDER-146138](https://youtrack.jetbrains.com/issue/RIDER-146138) Aspire run configuration can be created with an empty target framework
+
 ## [2.10.1] - 2026-12-08
 
 ### Added
