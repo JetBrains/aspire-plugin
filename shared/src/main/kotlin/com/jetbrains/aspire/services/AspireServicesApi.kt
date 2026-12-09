@@ -1,0 +1,48 @@
+package com.jetbrains.aspire.services
+
+import com.intellij.openapi.components.serviceAsync
+import com.intellij.openapi.project.Project
+import com.intellij.util.application
+import com.jetbrains.aspire.worker.AspireAppHostId
+import com.jetbrains.aspire.worker.AspireResourceId
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.annotations.ApiStatus
+
+/**
+ * Provides the Aspire Services View with the state of the AppHosts and their resources.
+ *
+ * The frontend calls this API, and the backend implements it.
+ * Its shape follows the RPC rules (suspend functions, serializable parameters and results, flows),
+ * so it can become an `@Rpc` interface without changes to the callers.
+ * Until then, it is an application service that the frontend calls directly.
+ */
+@ApiStatus.Internal
+interface AspireServicesApi {
+    companion object {
+        suspend fun getInstance(): AspireServicesApi = application.serviceAsync()
+    }
+
+    /**
+     * Returns the AppHosts of the [project]. Each emission contains all AppHosts.
+     */
+    suspend fun getAppHosts(project: Project): Flow<List<AspireAppHostDto>>
+
+    /**
+     * Returns the resources of the AppHost. Each emission contains all resources of the AppHost:
+     * a parent always comes before its children.
+     */
+    suspend fun getResources(project: Project, appHostId: AspireAppHostId): Flow<List<AspireResourceDto>>
+
+    /**
+     * Returns the log of the AppHost. Each run of the AppHost starts with [LogEvent.Started],
+     * followed by the recent log entries of that run and then the new ones.
+     */
+    suspend fun getAppHostLogs(project: Project, appHostId: AspireAppHostId): Flow<LogEvent>
+
+    /**
+     * Returns the log of the resource. Each resource with the [resourceId] starts with [LogEvent.Started],
+     * followed by the recent log entries of that resource and then the new ones.
+     * The flow waits while the resource is missing and starts again when a new resource with the same id appears.
+     */
+    suspend fun getResourceLogs(project: Project, resourceId: AspireResourceId): Flow<LogEvent>
+}
