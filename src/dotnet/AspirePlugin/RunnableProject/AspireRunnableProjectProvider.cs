@@ -35,6 +35,12 @@ public class AspireRunnableProjectProvider(
             projectOutputs.Add(projectOutput);
         }
 
+        if (projectOutputs.IsEmpty())
+        {
+            logger.Trace("Project outputs is empty, return null");
+            return null;
+        }
+
         return new Model.RunnableProject(
             name,
             fullName,
