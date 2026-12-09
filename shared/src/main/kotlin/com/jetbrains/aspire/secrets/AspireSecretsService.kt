@@ -1,7 +1,7 @@
 package com.jetbrains.aspire.secrets
 
+import com.jetbrains.aspire.util.AspirePathDto
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspirePath
 import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.ApiStatus
 
@@ -40,6 +40,6 @@ interface AspireSecretsService {
 @ApiStatus.Internal
 @Serializable
 data class AspireSecretsStore(
-    val directory: AspirePath,
+    val directory: AspirePathDto,
     val environments: List<String>,
 )

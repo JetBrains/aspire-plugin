@@ -48,9 +48,9 @@ fun Resource.toAspireResourceData(appHostId: AspireAppHostId): AspireResourceDat
     var parentName: String? = null
     var exitCode: AspireResourceProperty<Int>? = null
     var pid: AspireResourceProperty<Int>? = null
-    var projectPath: AspireResourceProperty<AspirePath>? = null
-    var executablePath: AspireResourceProperty<AspirePath>? = null
-    var executableWorkDir: AspireResourceProperty<AspirePath>? = null
+    var projectPath: AspireResourceProperty<String>? = null
+    var executablePath: AspireResourceProperty<String>? = null
+    var executableWorkDir: AspireResourceProperty<String>? = null
     var args: AspireResourceProperty<String>? = null
     var containerImage: AspireResourceProperty<String>? = null
     var containerId: AspireResourceProperty<String>? = null
@@ -72,9 +72,9 @@ fun Resource.toAspireResourceData(appHostId: AspireAppHostId): AspireResourceDat
             "resource.parentName" -> parentName = propValue
             "resource.exitCode" -> exitCode = AspireResourceProperty(propValue.toDouble().roundToInt(), isSensitive)
             "executable.pid" -> pid = AspireResourceProperty(propValue.toDouble().roundToInt(), isSensitive)
-            "project.path" -> projectPath = AspireResourceProperty(AspirePath(propValue), isSensitive)
-            "executable.path" -> executablePath = AspireResourceProperty(AspirePath(propValue), isSensitive)
-            "executable.workDir" -> executableWorkDir = AspireResourceProperty(AspirePath(propValue), isSensitive)
+            "project.path" -> projectPath = AspireResourceProperty(propValue, isSensitive)
+            "executable.path" -> executablePath = AspireResourceProperty(propValue, isSensitive)
+            "executable.workDir" -> executableWorkDir = AspireResourceProperty(propValue, isSensitive)
             "executable.args" -> args = AspireResourceProperty(propValue, isSensitive)
             "container.image" -> containerImage = AspireResourceProperty(propValue, isSensitive)
             "container.id" -> containerId = AspireResourceProperty(propValue, isSensitive)

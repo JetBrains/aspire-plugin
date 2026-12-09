@@ -8,9 +8,9 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.components.service
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionProfile
 import org.jetbrains.annotations.ApiStatus
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
-import kotlin.io.path.absolutePathString
 
 /**
  * Service responsible for storing the debug mode state of session profiles.
@@ -26,16 +26,16 @@ class SessionProfileModeService(private val project: Project) {
         fun getInstance(project: Project): SessionProfileModeService = project.service()
     }
 
-    private val sessionProfiles: ConcurrentMap<String, Boolean> = ConcurrentHashMap()
+    private val sessionProfiles: ConcurrentMap<Path, Boolean> = ConcurrentHashMap()
 
-    fun isSessionProfileUnderDebugger(projectPath: String): Boolean? = sessionProfiles[projectPath]
+    fun isSessionProfileUnderDebugger(projectPath: Path): Boolean? = sessionProfiles[projectPath.toAbsolutePath()]
 
-    private fun saveSessionProfileMode(projectPath: String, isDebugMode: Boolean) {
-        sessionProfiles[projectPath] = isDebugMode
+    private fun saveSessionProfileMode(projectPath: Path, isDebugMode: Boolean) {
+        sessionProfiles[projectPath.toAbsolutePath()] = isDebugMode
     }
 
-    private fun removeSessionProfileMode(projectPath: String) {
-        sessionProfiles.remove(projectPath)
+    private fun removeSessionProfileMode(projectPath: Path) {
+        sessionProfiles.remove(projectPath.toAbsolutePath())
     }
 
     private class Listener(private val project: Project) : ExecutionListener {
@@ -48,7 +48,7 @@ class SessionProfileModeService(private val project: Project) {
             if (profile is DotNetSessionProfile) {
                 profile.aspireHostProjectPath ?: return
                 getInstance(project)
-                    .saveSessionProfileMode(profile.projectPath.absolutePathString(), profile.isDebugMode)
+                    .saveSessionProfileMode(profile.projectPath, profile.isDebugMode)
             }
         }
 
@@ -62,7 +62,7 @@ class SessionProfileModeService(private val project: Project) {
             if (profile is DotNetSessionProfile) {
                 profile.aspireHostProjectPath ?: return
                 getInstance(project)
-                    .removeSessionProfileMode(profile.projectPath.absolutePathString())
+                    .removeSessionProfileMode(profile.projectPath)
             }
         }
     }

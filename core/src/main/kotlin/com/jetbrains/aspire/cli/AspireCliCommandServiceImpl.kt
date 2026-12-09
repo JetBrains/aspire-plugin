@@ -16,7 +16,7 @@ import com.intellij.platform.eel.provider.getEelDescriptor
 import com.intellij.platform.eel.provider.toEelApi
 import com.jetbrains.aspire.AspireCoreBundle
 import com.jetbrains.aspire.cli.AspireCliCommand.AppHostCommand
-import com.jetbrains.aspire.worker.AspirePath
+import com.jetbrains.aspire.util.AspirePathDto
 import com.jetbrains.aspire.worker.AspireWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -84,7 +84,7 @@ internal class AspireCliCommandServiceImpl(private val project: Project) : Aspir
         AspireCliUpdateChecker.getInstance(project).scheduleCheck()
         val appHostPath = appHost.appHostPath.toAbsolutePath()
         val arguments = command.arguments(appHostPath.asEelPath())
-        val workingDirectory = AspirePath(appHostPath.parent.asEelPath().toString())
+        val workingDirectory = AspirePathDto.create(appHostPath.parent)
         return AspireCliCommandLine(listOf(cliPath.toString()) + arguments, workingDirectory)
     }
 
@@ -117,7 +117,7 @@ internal class AspireCliCommandServiceImpl(private val project: Project) : Aspir
         return cliPath
     }
 
-    private fun homeDirectory(eelApi: EelApi) = AspirePath(eelApi.userInfo.home.toString())
+    private fun homeDirectory(eelApi: EelApi) = AspirePathDto.create(eelApi.userInfo.home)
 
     private suspend fun buildInstallCommand(eelApi: EelApi): List<String> {
         //see: https://aspire.dev/get-started/install-cli/#install-with-the-install-script

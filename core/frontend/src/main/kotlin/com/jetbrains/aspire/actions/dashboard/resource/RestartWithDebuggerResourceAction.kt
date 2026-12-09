@@ -6,14 +6,15 @@ import com.jetbrains.aspire.worker.ResourceKind
 import com.jetbrains.aspire.sessions.SessionLaunchMode
 import com.jetbrains.aspire.sessions.SessionLaunchPreferenceService
 import com.jetbrains.aspire.worker.AspireResourceData
+import com.jetbrains.aspire.worker.projectFilePath
 
 internal class RestartWithDebuggerResourceAction : ResourceCommandAction() {
     override fun beforeExecute(resourceData: AspireResourceData, project: Project) {
-        val projectPath = resourceData.projectPath?.value ?: return
+        val projectPath = resourceData.projectFilePath() ?: return
 
         SessionLaunchPreferenceService
             .getInstance(project)
-            .setPreferredLaunchMode(projectPath.value, SessionLaunchMode.DEBUG)
+            .setPreferredLaunchMode(projectPath, SessionLaunchMode.DEBUG)
     }
 
     override fun checkResourceState(resourceData: AspireResourceData) =

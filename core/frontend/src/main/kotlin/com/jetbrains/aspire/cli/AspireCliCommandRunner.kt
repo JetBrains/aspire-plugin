@@ -11,8 +11,6 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NlsContexts
-import com.intellij.platform.eel.path.EelPath
-import com.intellij.platform.eel.provider.asNioPath
 import com.intellij.platform.eel.provider.getEelDescriptor
 import com.intellij.terminal.frontend.toolwindow.TerminalToolWindowTab
 import com.intellij.terminal.frontend.toolwindow.TerminalToolWindowTabsManager
@@ -78,7 +76,7 @@ internal class AspireCliCommandRunner(private val project: Project) {
     ): TerminalToolWindowTab? = withContext(Dispatchers.EDT) {
         try {
             // The terminal selects its execution environment from the frontend's NIO path.
-            val workingDirectory = EelPath.parse(commandLine.workingDirectory.value, project.getEelDescriptor()).asNioPath()
+            val workingDirectory = commandLine.workingDirectory.toNioPath(project.getEelDescriptor())
             TerminalToolWindowTabsManager.getInstance(project)
                 .createTabBuilder()
                 .shellCommand(commandLine.command)

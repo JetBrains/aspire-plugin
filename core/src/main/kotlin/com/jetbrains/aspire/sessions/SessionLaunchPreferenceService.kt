@@ -4,6 +4,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import org.jetbrains.annotations.ApiStatus
+import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -18,12 +19,12 @@ class SessionLaunchPreferenceService {
         fun getInstance(project: Project): SessionLaunchPreferenceService = project.service()
     }
 
-    private val preferences = ConcurrentHashMap<String, SessionLaunchMode>()
+    private val preferences = ConcurrentHashMap<Path, SessionLaunchMode>()
 
-    fun getPreferredLaunchMode(projectPath: String): SessionLaunchMode? = preferences.remove(projectPath)
+    fun getPreferredLaunchMode(projectPath: Path): SessionLaunchMode? = preferences.remove(projectPath.toAbsolutePath())
 
-    fun setPreferredLaunchMode(projectPath: String, mode: SessionLaunchMode) {
-        preferences[projectPath] = mode
+    fun setPreferredLaunchMode(projectPath: Path, mode: SessionLaunchMode) {
+        preferences[projectPath.toAbsolutePath()] = mode
     }
 }
 

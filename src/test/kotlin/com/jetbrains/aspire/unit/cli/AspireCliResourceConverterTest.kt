@@ -10,7 +10,6 @@ import com.jetbrains.aspire.cli.toAspireResourceUpdate
 import com.jetbrains.aspire.resources.AspireResourceChange
 import com.jetbrains.aspire.resources.AspireResourceUpdate
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspirePath
 import com.jetbrains.aspire.worker.AspireResourceData
 import com.jetbrains.aspire.worker.AspireResourceId
 import com.jetbrains.aspire.worker.AspireResourceProperty
@@ -427,9 +426,9 @@ internal class AspireCliResourceConverterTest {
         assertEquals(ResourceLaunchConfigurationType.Project, data.launchConfigurationType)
         assertEquals(AspireResourceProperty(7, false), data.exitCode)
         assertEquals(AspireResourceProperty(123, false), data.pid)
-        assertEquals(AspireResourceProperty(AspirePath("/src/api.csproj"), false), data.projectPath)
-        assertEquals(AspireResourceProperty(AspirePath("/usr/bin/api"), false), data.executablePath)
-        assertEquals(AspireResourceProperty(AspirePath("/src"), false), data.executableWorkDir)
+        assertEquals(AspireResourceProperty("/src/api.csproj", false), data.projectPath)
+        assertEquals(AspireResourceProperty("/usr/bin/api", false), data.executablePath)
+        assertEquals(AspireResourceProperty("/src", false), data.executableWorkDir)
         assertEquals("--port 8080", data.args?.value)
         assertEquals("redis:latest", data.containerImage?.value)
         assertEquals("container-123", data.containerId?.value)
@@ -471,8 +470,8 @@ internal class AspireCliResourceConverterTest {
         assertEquals(78722, data.pid?.value)
         assertEquals(0, data.exitCode?.value)
         assertNull(data.args)
-        assertEquals(AspirePath("dotnet"), data.executablePath?.value)
-        assertEquals(AspirePath("/src/ApiService.csproj"), data.projectPath?.value)
+        assertEquals("dotnet", data.executablePath?.value)
+        assertEquals("/src/ApiService.csproj", data.projectPath?.value)
         assertEquals(ResourceLaunchConfigurationType.Project, data.launchConfigurationType)
         assertEquals("--port 8080", data.containerArgs?.value)
         assertEquals("", data.containerPorts?.value)

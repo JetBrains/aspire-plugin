@@ -23,7 +23,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.ApiStatus
-import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -299,18 +298,6 @@ class ResourceTreeManager(
             putAll(current)
             if (remainingResources.isEmpty()) remove(projectFilePath)
             else put(projectFilePath, remainingResources)
-        }
-    }
-
-    private fun AspireResourceData.projectFilePath(): Path? {
-        if (kind != ResourceKind.Project) return null
-        val path = projectPath?.value ?: return null
-
-        return try {
-            path.toNioPath()
-        } catch (e: InvalidPathException) {
-            LOG.trace { "Unable to parse the project path ${path.value} of the resource $name: ${e.message}" }
-            null
         }
     }
 

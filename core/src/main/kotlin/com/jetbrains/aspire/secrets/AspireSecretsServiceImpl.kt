@@ -24,9 +24,9 @@ import com.jetbrains.aspire.cli.AspireCliLocator
 import com.jetbrains.aspire.cli.AspireCliNotifications
 import com.jetbrains.aspire.cli.readLimitedText
 import com.jetbrains.aspire.cli.stop
+import com.jetbrains.aspire.util.AspirePathDto
 import com.jetbrains.aspire.util.addActionIfRegistered
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspirePath
 import com.jetbrains.aspire.worker.AspireWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -72,7 +72,7 @@ internal class AspireSecretsServiceImpl(private val project: Project) : AspireSe
         }
 
     override suspend fun openSecretsFile(store: AspireSecretsStore, environment: String) {
-        val directory = EelPath.parse(store.directory.value, project.getEelDescriptor()).asNioPath()
+        val directory = store.directory.toNioPath(project.getEelDescriptor())
         val file = directory.resolve(AspireSecretsEnvironments.getFileName(environment))
         val virtualFile = withContext(Dispatchers.IO) {
             VirtualFileManager.getInstance().refreshAndFindFileByNioPath(file)
@@ -111,7 +111,7 @@ internal class AspireSecretsServiceImpl(private val project: Project) : AspireSe
         val directory = secretsFilePath.parent ?: return null
         val environments = findEnvironments(directory.asNioPath())
 
-        return AspireSecretsStore(AspirePath(directory.toString()), environments)
+        return AspireSecretsStore(AspirePathDto.create(directory), environments)
     }
 
     private suspend fun findDefaultSecretsFile(cliPath: EelPath, appHostPath: Path): EelPath? {

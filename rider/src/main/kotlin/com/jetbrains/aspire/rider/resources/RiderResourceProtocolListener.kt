@@ -16,14 +16,14 @@ import com.jetbrains.aspire.sessions.SessionLaunchPreferenceService
 import com.jetbrains.aspire.util.findResource
 import com.jetbrains.aspire.worker.AspireResource
 import com.jetbrains.aspire.worker.AspireWorker
-import com.jetbrains.aspire.worker.toNioPath
+import com.jetbrains.aspire.worker.projectFilePath
 import com.jetbrains.rd.protocol.SolutionExtListener
 import com.jetbrains.rd.util.lifetime.Lifetime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.io.path.absolutePathString
 
+@Suppress("JetBrainsInternalApiUsage")
 internal class RiderResourceProtocolListener : SolutionExtListener<AspirePluginModel> {
     companion object {
         private val LOG = logger<RiderResourceProtocolListener>()
@@ -41,17 +41,16 @@ internal class RiderResourceProtocolListener : SolutionExtListener<AspirePluginM
                 }
 
                 val launchMode = request.launchMode
-                val projectPath = resource.data.value.projectPath?.value
+                val projectPath = resource.data.value.projectFilePath()
                 if (launchMode != null && projectPath != null) {
                     val sessionLaunchMode = when (launchMode) {
                         AspireRdSessionLaunchMode.Run -> SessionLaunchMode.RUN
                         AspireRdSessionLaunchMode.Debug -> SessionLaunchMode.DEBUG
                     }
-                    val projectPathString = projectPath.toNioPath().absolutePathString()
-                    LOG.trace { "Applying preferred launch mode $sessionLaunchMode for '$projectPathString' before executing '${request.commandName}'" }
+                    LOG.trace { "Applying preferred launch mode $sessionLaunchMode for '$projectPath' before executing '${request.commandName}'" }
                     SessionLaunchPreferenceService
                         .getInstance(session.project)
-                        .setPreferredLaunchMode(projectPathString, sessionLaunchMode)
+                        .setPreferredLaunchMode(projectPath, sessionLaunchMode)
                 }
 
                 resource.executeCommand(request.commandName)

@@ -279,7 +279,7 @@ internal abstract class AbstractDotNetStartSessionRequestHandler : StartSessionR
 
         val preferred = SessionLaunchPreferenceService
             .getInstance(project)
-            .getPreferredLaunchMode(launchConfiguration.projectPath.absolutePathString())
+            .getPreferredLaunchMode(launchConfiguration.projectPath)
         val shouldDebug = when (preferred) {
             SessionLaunchMode.DEBUG -> true
             SessionLaunchMode.RUN -> false

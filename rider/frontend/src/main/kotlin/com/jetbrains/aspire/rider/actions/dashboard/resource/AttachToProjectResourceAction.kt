@@ -9,9 +9,8 @@ import com.jetbrains.aspire.worker.ResourceKind
 import com.jetbrains.aspire.rider.debugger.AttachDebuggerService
 import com.jetbrains.aspire.rider.sessions.SessionProfileModeService
 import com.jetbrains.aspire.worker.ResourceLaunchConfigurationType
-import com.jetbrains.aspire.worker.toNioPath
+import com.jetbrains.aspire.worker.projectFilePath
 import kotlinx.coroutines.launch
-import kotlin.io.path.absolutePathString
 
 internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
     override fun performAction(event: AnActionEvent, resourceData: AspireResourceData, project: Project) {
@@ -23,7 +22,7 @@ internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
 
     override fun updateAction(event: AnActionEvent, resourceData: AspireResourceData, project: Project) {
         val pid = resourceData.pid?.value
-        val projectPath = resourceData.projectPath?.value
+        val projectPath = resourceData.projectFilePath()
         if (resourceData.kind != ResourceKind.Project ||
             resourceData.launchConfigurationType != ResourceLaunchConfigurationType.Project ||
             resourceData.state != ResourceState.Running ||
@@ -36,7 +35,7 @@ internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
 
         val isUnderDebugger = SessionProfileModeService
             .getInstance(project)
-            .isSessionProfileUnderDebugger(projectPath.toNioPath().absolutePathString())
+            .isSessionProfileUnderDebugger(projectPath)
 
         if (isUnderDebugger != false) {
             event.presentation.isEnabledAndVisible = false

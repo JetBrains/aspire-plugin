@@ -1,6 +1,6 @@
 package com.jetbrains.aspire.cli
 
-import com.jetbrains.aspire.worker.AspirePath
+import com.jetbrains.aspire.util.AspirePathDto
 import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.ApiStatus
 
@@ -11,5 +11,5 @@ import org.jetbrains.annotations.ApiStatus
 @Serializable
 data class AspireCliCommandLine(
     val command: List<String>,
-    val workingDirectory: AspirePath,
+    val workingDirectory: AspirePathDto,
 )

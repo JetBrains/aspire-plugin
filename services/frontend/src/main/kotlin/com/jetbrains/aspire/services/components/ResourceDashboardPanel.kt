@@ -8,6 +8,7 @@ import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.SideBorder
 import com.intellij.ui.dsl.builder.*
+import com.intellij.util.PathUtil
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.intellij.util.ui.components.BorderLayoutPanel
@@ -16,7 +17,6 @@ import com.jetbrains.aspire.services.getIcon
 import com.jetbrains.aspire.worker.ResourceState
 import com.jetbrains.aspire.worker.ResourceKind
 import com.jetbrains.aspire.worker.AspireResourceData
-import com.jetbrains.aspire.worker.AspirePath
 import com.jetbrains.aspire.worker.AspireResourceProperty
 
 /**
@@ -86,7 +86,7 @@ internal class ResourceDashboardPanel(state: ResourceDashboardState) : BorderLay
 
         if (data.kind == ResourceKind.Project) {
             data.projectPath?.value?.let {
-                copyableLabel(it.fileName, color = UIUtil.FontColor.BRIGHTER)
+                copyableLabel(PathUtil.getFileName(it), color = UIUtil.FontColor.BRIGHTER)
                     .gap(RightGap.SMALL)
             }
         }
@@ -100,7 +100,7 @@ internal class ResourceDashboardPanel(state: ResourceDashboardState) : BorderLay
 
         if (data.kind == ResourceKind.Executable) {
             data.executablePath?.value?.let {
-                copyableLabel(it.fileName, color = UIUtil.FontColor.BRIGHTER)
+                copyableLabel(PathUtil.getFileName(it), color = UIUtil.FontColor.BRIGHTER)
                     .gap(RightGap.SMALL)
             }
         }
@@ -165,9 +165,6 @@ internal class ResourceDashboardPanel(state: ResourceDashboardState) : BorderLay
         fun Panel.intPropertyRow(label: String, property: AspireResourceProperty<Int>?) =
             propertyRow(label, property, showSensitive) { it.toString() }
 
-        fun Panel.pathPropertyRow(label: String, property: AspireResourceProperty<AspirePath>?) =
-            propertyRow(label, property, showSensitive) { it.value }
-
         with(data) {
             state?.let {
                 row(AspireServicesBundle.message("service.tab.dashboard.properties.state")) { copyableLabel(it.name) }
@@ -189,9 +186,9 @@ internal class ResourceDashboardPanel(state: ResourceDashboardState) : BorderLay
             }
             intPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.pid"), data.pid)
             intPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.exit.code"), data.exitCode)
-            pathPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.project"), projectPath)
-            pathPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.executable"), executablePath)
-            pathPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.working.dir"), executableWorkDir)
+            stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.project"), projectPath)
+            stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.executable"), executablePath)
+            stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.working.dir"), executableWorkDir)
             stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.args"), args)
             stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.container.image"), containerImage)
             stringPropertyRow(AspireServicesBundle.message("service.tab.dashboard.properties.container.id"), containerId)

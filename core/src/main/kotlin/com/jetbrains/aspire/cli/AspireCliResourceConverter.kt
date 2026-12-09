@@ -32,9 +32,9 @@ private fun AspireCliResource.toAspireResourceData(appHostId: AspireAppHostId): 
     var launchConfigurationType = ResourceLaunchConfigurationType.Unknown
     var parentName: String? = null
     var pid: AspireResourceProperty<Int>? = null
-    var projectPath: AspireResourceProperty<AspirePath>? = null
-    var executablePath: AspireResourceProperty<AspirePath>? = null
-    var executableWorkDir: AspireResourceProperty<AspirePath>? = null
+    var projectPath: AspireResourceProperty<String>? = null
+    var executablePath: AspireResourceProperty<String>? = null
+    var executableWorkDir: AspireResourceProperty<String>? = null
     var args: AspireResourceProperty<String>? = null
     var containerImage: AspireResourceProperty<String>? = null
     var containerId: AspireResourceProperty<String>? = null
@@ -53,9 +53,9 @@ private fun AspireCliResource.toAspireResourceData(appHostId: AspireAppHostId): 
             "resource.launchConfigurationType" -> launchConfigurationType = mapLaunchConfigurationType(propValue)
             "resource.parentName" -> parentName = propValue
             "executable.pid" -> pid = propValue.toIntOrNull()?.let { AspireResourceProperty(it, false) }
-            "project.path" -> projectPath = AspireResourceProperty(AspirePath(propValue), false)
-            "executable.path" -> executablePath = AspireResourceProperty(AspirePath(propValue), false)
-            "executable.workDir" -> executableWorkDir = AspireResourceProperty(AspirePath(propValue), false)
+            "project.path" -> projectPath = AspireResourceProperty(propValue, false)
+            "executable.path" -> executablePath = AspireResourceProperty(propValue, false)
+            "executable.workDir" -> executableWorkDir = AspireResourceProperty(propValue, false)
             "executable.args" -> args = AspireResourceProperty(propValue, false)
             "container.image" -> containerImage = AspireResourceProperty(propValue, false)
             "container.id" -> containerId = AspireResourceProperty(propValue, false)
