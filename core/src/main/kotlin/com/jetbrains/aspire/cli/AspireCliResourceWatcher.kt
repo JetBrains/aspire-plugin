@@ -7,7 +7,7 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.diagnostic.trace
 import com.intellij.platform.eel.EelProcess
 import com.intellij.platform.eel.provider.utils.lines
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -37,10 +37,10 @@ class AspireCliResourceWatcher(
 
     fun watchResources(): Flow<AspireCliResource> = watch("describe", ::parseResource)
 
-    fun watchResourceConsoleLogs(): Flow<List<AspireResourceLogEntry>> = watch("logs") { line ->
+    fun watchResourceConsoleLogs(): Flow<List<AspireLogEvent.Entry>> = watch("logs") { line ->
         parseLine<AspireCliLogLine>(line, "logs")
             ?.takeIf { it.content.isNotEmpty() }
-            ?.let { listOf(AspireResourceLogEntry(it.content, it.isError)) }
+            ?.let { listOf(AspireLogEvent.Entry(it.content, it.isError)) }
     }
 
     private fun <T> watch(command: String, parse: (String) -> T?): Flow<T> = channelFlow {

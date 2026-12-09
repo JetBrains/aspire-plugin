@@ -16,6 +16,7 @@ import com.jetbrains.aspire.dcp.AspireSessionServerEndpoint
 import com.jetbrains.aspire.resources.AspireResourceClient
 import com.jetbrains.aspire.grpc.GrpcResourceClientFactory
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * This class does not start or stop the AppHost process directly, as this is handled
  * separately through run configurations. Instead, it subscribes to [AppHostListener] events
  * to track the AppHost lifecycle state ([appHostState]), including the environment of each launch,
+ * exposes the process output of its runs as [logFlow],
  * and owns the resource client supplied to [AppHostResourceManager].
  *
  * @param appHostPath path to the main project file (.csproj or .cs) of the AppHost
@@ -43,6 +45,7 @@ class AspireAppHost(
 ) : Disposable, AspireAppHostModel {
     companion object {
         private val LOG = logger<AspireAppHost>()
+        private const val LOG_REPLAY_CAPACITY = 100
     }
 
     private val cs = parentCs.childScope("Aspire AppHost")
@@ -56,8 +59,12 @@ class AspireAppHost(
 
     private val disposed = AtomicBoolean(false)
 
-    private val mutableLogFlow = MutableStateFlow<SharedFlow<AppHostLogEntry>?>(null)
-    override val logFlow: StateFlow<SharedFlow<AppHostLogEntry>?> = mutableLogFlow.asStateFlow()
+    private val runLogFlow = MutableStateFlow<SharedFlow<AspireLogEvent.Entry>?>(null)
+    private val _logFlow = MutableSharedFlow<AspireLogEvent>(
+        replay = LOG_REPLAY_CAPACITY,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    override val logFlow: SharedFlow<AspireLogEvent> = _logFlow.asSharedFlow()
 
     private val mutableAppHostState = MutableStateFlow<AspireAppHostState>(AspireAppHostState.Inactive)
     val appHostState: StateFlow<AspireAppHostState> = mutableAppHostState.asStateFlow()
@@ -95,6 +102,7 @@ class AspireAppHost(
             .subscribe(AppHostListener.TOPIC, AppHostLifecycleListener())
         otlpProxyManager.observeAppHostState(appHostState)
         launchResourceClientLifecycle()
+        launchLogForwarding()
     }
 
     private fun launchResourceClientLifecycle() {
@@ -124,6 +132,21 @@ class AspireAppHost(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Forwards the output of the current run to [logFlow], starting each run with [AspireLogEvent.Started].
+     * The output of a stopped run is still forwarded until the next run starts.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun launchLogForwarding() {
+        cs.launch {
+            runLogFlow.filterNotNull().collectLatest { runLog ->
+                _logFlow.resetReplayCache()
+                _logFlow.emit(AspireLogEvent.Started)
+                runLog.collect { _logFlow.emit(it) }
             }
         }
     }
@@ -188,12 +211,12 @@ class AspireAppHost(
         override fun appHostStarted(
             appHostId: AspireAppHostId,
             environment: AppHostEnvironment,
-            logFlow: SharedFlow<AppHostLogEntry>
+            logFlow: SharedFlow<AspireLogEvent.Entry>
         ) {
             if (id != appHostId) return
 
             LOG.trace { "Aspire AppHost $id was started" }
-            mutableLogFlow.value = logFlow
+            runLogFlow.value = logFlow
             mutableAppHostState.value = AspireAppHostState.Started(environment)
         }
 
@@ -201,7 +224,6 @@ class AspireAppHost(
             if (id != appHostId) return
 
             LOG.trace { "Aspire AppHost $id was stopped" }
-            mutableLogFlow.value = null
             mutableAppHostState.value = AspireAppHostState.Stopped
         }
     }

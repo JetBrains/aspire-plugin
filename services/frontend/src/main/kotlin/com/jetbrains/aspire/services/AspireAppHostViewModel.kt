@@ -17,6 +17,7 @@ import com.jetbrains.aspire.worker.AspireAppHostData
 import com.jetbrains.aspire.worker.AspireAppHostId
 import com.jetbrains.aspire.worker.AspireAppHostModel
 import com.jetbrains.aspire.worker.AspireAppHostStatus
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.jetbrains.annotations.ApiStatus
@@ -66,13 +67,13 @@ internal class AspireAppHostViewModel(
         logProcessHandler.startNotify()
 
         cs.launch {
-            appHost.logFlow.collectLatest { logFlow ->
-                if (logFlow == null) return@collectLatest
-
-                logConsole.clear()
-                logFlow.collect { entry ->
-                    val outputType = if (entry.isStdErr) ProcessOutputTypes.STDERR else ProcessOutputTypes.STDOUT
-                    logProcessHandler.notifyTextAvailable(entry.text, outputType)
+            appHost.logFlow.collect { event ->
+                when (event) {
+                    AspireLogEvent.Started -> logConsole.clear()
+                    is AspireLogEvent.Entry -> {
+                        val outputType = if (event.isStdErr) ProcessOutputTypes.STDERR else ProcessOutputTypes.STDOUT
+                        logProcessHandler.notifyTextAvailable(event.text, outputType)
+                    }
                 }
             }
         }

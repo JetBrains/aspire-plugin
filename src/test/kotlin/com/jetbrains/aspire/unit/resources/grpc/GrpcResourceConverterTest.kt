@@ -19,11 +19,11 @@ import com.jetbrains.aspire.resources.AspireResourceCommandResultFormat
 import com.jetbrains.aspire.resources.AspireResourceUpdate
 import com.jetbrains.aspire.grpc.toAspireResourceCommandResponse
 import com.jetbrains.aspire.grpc.toAspireResourceData
-import com.jetbrains.aspire.grpc.toAspireResourceLogEntries
+import com.jetbrains.aspire.grpc.toLogEntries
 import com.jetbrains.aspire.grpc.toAspireResourceUpdate
 import com.jetbrains.aspire.worker.AspireAppHostId
+import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.worker.AspireResourceId
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
 import com.jetbrains.aspire.worker.ResourceState
 import com.jetbrains.aspire.worker.ResourceKind
 import org.junit.jupiter.api.Test
@@ -140,10 +140,10 @@ internal class GrpcResourceConverterTest {
             .addLogLines(stdoutLine)
             .addLogLines(stderrLine)
             .build()
-        val expectedStdout = AspireResourceLogEntry("Resource output", false)
-        val expectedStderr = AspireResourceLogEntry("Resource error", true)
+        val expectedStdout = AspireLogEvent.Entry("Resource output", false)
+        val expectedStderr = AspireLogEvent.Entry("Resource error", true)
 
-        val converted = update.toAspireResourceLogEntries()
+        val converted = update.toLogEntries()
 
         assertEquals(listOf(expectedStdout, expectedStderr), converted)
     }
@@ -158,9 +158,9 @@ internal class GrpcResourceConverterTest {
             .addLogLines(emptyLine)
             .addLogLines(whitespaceLine)
             .build()
-        val expectedEntry = AspireResourceLogEntry(" \r\n", false)
+        val expectedEntry = AspireLogEvent.Entry(" \r\n", false)
 
-        val converted = update.toAspireResourceLogEntries()
+        val converted = update.toLogEntries()
 
         assertEquals(listOf(expectedEntry), converted)
     }
@@ -175,9 +175,9 @@ internal class GrpcResourceConverterTest {
         val update = WatchResourceConsoleLogsUpdate.newBuilder()
             .addLogLines(logLine)
             .build()
-        val expectedEntry = AspireResourceLogEntry(text, true)
+        val expectedEntry = AspireLogEvent.Entry(text, true)
 
-        val converted = update.toAspireResourceLogEntries()
+        val converted = update.toLogEntries()
 
         assertEquals(listOf(expectedEntry), converted)
     }

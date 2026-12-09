@@ -169,7 +169,7 @@ fun Resource.toAspireResourceData(appHostId: AspireAppHostId): AspireResourceDat
 }
 
 @ApiStatus.Internal
-fun WatchResourceConsoleLogsUpdate.toAspireResourceLogEntries(): List<AspireResourceLogEntry> =
+fun WatchResourceConsoleLogsUpdate.toLogEntries(): List<AspireLogEvent.Entry> =
     logLinesList.mapNotNull { logLine ->
         if (logLine.text.isEmpty()) return@mapNotNull null
 
@@ -177,7 +177,7 @@ fun WatchResourceConsoleLogsUpdate.toAspireResourceLogEntries(): List<AspireReso
         // Aspire will send us all strings NOT prefixed by timestamp, but with line endings preserved.
         // Keep those strings as they are.
         val logContent = parseLogEntry(logLine.text)?.second ?: logLine.text
-        AspireResourceLogEntry(logContent, logLine.isStdErr)
+        AspireLogEvent.Entry(logContent, logLine.isStdErr)
     }
 
 @ApiStatus.Internal

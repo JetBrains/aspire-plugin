@@ -1,6 +1,6 @@
 package com.jetbrains.aspire.resources
 
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.annotations.ApiStatus
 
@@ -16,7 +16,7 @@ interface AspireResourceWatcher {
 
 @ApiStatus.Internal
 interface AspireResourceLogWatcher {
-    fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireResourceLogEntry>>
+    fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireLogEvent.Entry>>
 }
 
 @ApiStatus.Internal

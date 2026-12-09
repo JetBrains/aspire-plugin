@@ -15,16 +15,19 @@ import com.jetbrains.aspire.resources.AspireResourceChange
 import com.jetbrains.aspire.resources.AspireResourceUpdate
 import com.jetbrains.aspire.grpc.toAspireResourceData
 import com.jetbrains.aspire.worker.AppHostListener
-import com.jetbrains.aspire.worker.AppHostLogEntry
 import com.jetbrains.aspire.worker.AspireAppHost
 import com.jetbrains.aspire.worker.AspireAppHostId
+import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.grpc.GrpcResourceClientFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
@@ -271,7 +274,9 @@ internal class AspireAppHostTest {
     fun `start event supplies both the environment and the log stream`() = timeoutRunBlocking {
         val host = createAppHost()
         val environment = createDefaultEnvironment()
-        val messages = MutableSharedFlow<AppHostLogEntry>()
+        val entry = AspireLogEvent.Entry("AppHost output", false)
+        val messages = MutableSharedFlow<AspireLogEvent.Entry>(replay = 1)
+        messages.emit(entry)
 
         project.messageBus.syncPublisher(AppHostListener.TOPIC)
             .appHostStarted(host.id, environment, messages)
@@ -279,7 +284,8 @@ internal class AspireAppHostTest {
         withTimeout(10.seconds) {
             mockFactory.clientsFlow.first { it.isNotEmpty() }
         }
-        assertSame(messages, host.logFlow.value)
+        val log = host.collectLog(2)
+        assertEquals(listOf(AspireLogEvent.Started, entry), log)
         val state = assertIs<AspireAppHost.AspireAppHostState.Started>(host.appHostState.value)
         assertSame(environment, state.environment)
         assertEquals(listOf(environment.resourceServiceEndpointUrl), mockFactory.endpointUrls)
@@ -291,15 +297,52 @@ internal class AspireAppHostTest {
     fun `start event for a different host is ignored`() = timeoutRunBlocking {
         val host = createAppHost()
         val environment = createDefaultEnvironment()
-        val messages = MutableSharedFlow<AppHostLogEntry>()
+        val messages = MutableSharedFlow<AspireLogEvent.Entry>()
         val otherAppHostId = AspireAppHostId("OtherHost")
 
         project.messageBus.syncPublisher(AppHostListener.TOPIC)
             .appHostStarted(otherAppHostId, environment, messages)
 
         assertEquals(AspireAppHost.AspireAppHostState.Inactive, host.appHostState.value)
-        assertEquals(null, host.logFlow.value)
+        assertEquals(emptyList(), host.logFlow.replayCache)
         assertTrue(mockFactory.clientsFlow.value.isEmpty())
+    }
+
+    @Test
+    fun `restarting the host starts a new log`() = timeoutRunBlocking {
+        val host = createAppHost()
+        val environment = createDefaultEnvironment()
+        val firstEntry = AspireLogEvent.Entry("First run output", false)
+        val firstMessages = MutableSharedFlow<AspireLogEvent.Entry>(replay = 1)
+        firstMessages.emit(firstEntry)
+        startAppHost(host, environment, firstMessages)
+        host.awaitLogEvent(firstEntry)
+        stopAppHost(host)
+        val secondEntry = AspireLogEvent.Entry("Second run error", true)
+        val secondMessages = MutableSharedFlow<AspireLogEvent.Entry>(replay = 1)
+        secondMessages.emit(secondEntry)
+        startAppHost(host, environment, secondMessages)
+        host.awaitLogEvent(secondEntry)
+
+        val log = host.collectLog(2)
+
+        assertEquals(listOf(AspireLogEvent.Started, secondEntry), log)
+    }
+
+    @Test
+    fun `output after the host stops is still forwarded`() = timeoutRunBlocking {
+        val host = createAppHost()
+        val environment = createDefaultEnvironment()
+        val messages = MutableSharedFlow<AspireLogEvent.Entry>(replay = 1)
+        startAppHost(host, environment, messages)
+        host.awaitLogEvent(AspireLogEvent.Started)
+        stopAppHost(host)
+        val entry = AspireLogEvent.Entry("Trailing output", false)
+
+        messages.emit(entry)
+
+        val log = host.collectLog(2)
+        assertEquals(listOf(AspireLogEvent.Started, entry), log)
     }
 
     @ParameterizedTest
@@ -489,8 +532,11 @@ internal class AspireAppHostTest {
         }
     }
 
-    private suspend fun startAppHost(host: AspireAppHost, environment: AspireAppHost.AppHostEnvironment) {
-        val messages = MutableSharedFlow<AppHostLogEntry>()
+    private suspend fun startAppHost(
+        host: AspireAppHost,
+        environment: AspireAppHost.AppHostEnvironment,
+        messages: SharedFlow<AspireLogEvent.Entry> = MutableSharedFlow(),
+    ) {
         project.messageBus.syncPublisher(AppHostListener.TOPIC)
             .appHostStarted(host.id, environment, messages)
 
@@ -545,6 +591,13 @@ internal class AspireAppHostTest {
             consoleLogSubscriptionCountFlow.first { it == expected }
         }
     }
+
+    private suspend fun AspireAppHost.awaitLogEvent(event: AspireLogEvent) {
+        withTimeout(10.seconds) { logFlow.first { it == event } }
+    }
+
+    private suspend fun AspireAppHost.collectLog(count: Int): List<AspireLogEvent> =
+        withTimeout(10.seconds) { logFlow.take(count).toList() }
 
     private suspend fun AspireAppHost.awaitDashboardUrl(expected: String?) {
         withTimeout(10.seconds) { aspireDashboardUrl.first { it == expected } }

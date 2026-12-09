@@ -10,7 +10,7 @@ import org.jetbrains.annotations.ApiStatus
 interface AspireResourceModel {
     val id: AspireResourceId
     val data: StateFlow<AspireResourceData>
-    val logFlow: SharedFlow<AspireResourceLogEntry>
+    val logFlow: SharedFlow<AspireLogEvent>
 }
 
 @ApiStatus.Internal
@@ -151,7 +151,3 @@ data class ResourceRelationship(
     val resourceName: String,
     val type: String
 )
-
-@ApiStatus.Internal
-@Serializable
-data class AspireResourceLogEntry(val text: String, val isStdErr: Boolean)

@@ -22,9 +22,9 @@ interface AppHostListener {
      *
      * @param appHostId identity of the AppHost object prepared for this process launch
      * @param environment connection metadata prepared for this process launch
-     * @param logFlow buffered stream of the AppHost process output (text + stderr flag)
+     * @param logFlow buffered stream of the AppHost process output of this launch
      */
-    fun appHostStarted(appHostId: AspireAppHostId, environment: AppHostEnvironment, logFlow: SharedFlow<AppHostLogEntry>)
+    fun appHostStarted(appHostId: AspireAppHostId, environment: AppHostEnvironment, logFlow: SharedFlow<AspireLogEvent.Entry>)
 
     /**
      * Notifies that an Aspire AppHost process has stopped.

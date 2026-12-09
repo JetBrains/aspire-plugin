@@ -4,7 +4,7 @@ import com.intellij.execution.ExecutionException
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.util.ExceptionUtil
 import com.jetbrains.aspire.cli.AspireCliResourceWatcher
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
@@ -124,8 +124,8 @@ internal class AspireCliResourceWatcherTest {
         val stdout = TestReceiveChannel(output, chunkSize = 1)
         val process = TestProcess(stdout = stdout)
         val watcher = AspireCliResourceWatcher { process }
-        val outputEntry = AspireResourceLogEntry("  Application started 🚀", false)
-        val errorEntry = AspireResourceLogEntry("Error\n  at Program.Main()", true)
+        val outputEntry = AspireLogEvent.Entry("  Application started 🚀", false)
+        val errorEntry = AspireLogEvent.Entry("Error\n  at Program.Main()", true)
         val expected = listOf(listOf(outputEntry), listOf(errorEntry))
 
         val logs = watcher.watchResourceConsoleLogs().toList()
@@ -150,7 +150,7 @@ internal class AspireCliResourceWatcherTest {
         val stdout = TestReceiveChannel(output)
         val process = TestProcess(stdout = stdout)
         val watcher = AspireCliResourceWatcher { process }
-        val expectedEntry = AspireResourceLogEntry("output", false)
+        val expectedEntry = AspireLogEvent.Entry("output", false)
         val expected = listOf(listOf(expectedEntry))
 
         val logs = watcher.watchResourceConsoleLogs().toList()

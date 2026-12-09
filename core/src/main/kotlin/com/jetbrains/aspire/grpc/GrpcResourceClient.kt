@@ -13,7 +13,7 @@ import com.jetbrains.aspire.resources.AspireResourceCommandRequest
 import com.jetbrains.aspire.resources.AspireResourceCommandResponse
 import com.jetbrains.aspire.resources.AspireResourceUpdate
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import io.grpc.ManagedChannel
 import io.grpc.Metadata
 import io.grpc.netty.shaded.io.grpc.netty.GrpcSslContexts
@@ -98,13 +98,13 @@ internal class GrpcResourceClient(
             .mapNotNull { it.toAspireResourceUpdate(appHostId) }
     }
 
-    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireResourceLogEntry>> {
+    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireLogEvent.Entry>> {
         val request = WatchResourceConsoleLogsRequest.newBuilder()
             .setResourceName(resourceName)
             .build()
         return stub
             .watchResourceConsoleLogs(request, metadata)
-            .map { it.toAspireResourceLogEntries() }
+            .map { it.toLogEntries() }
     }
 
     override suspend fun executeResourceCommand(request: AspireResourceCommandRequest): AspireResourceCommandResponse {

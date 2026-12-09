@@ -13,6 +13,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.platform.util.coroutines.childScope
 import com.intellij.terminal.TerminalExecutionConsoleBuilder
+import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.worker.AspireResourceData
 import com.jetbrains.aspire.worker.AspireResourceModel
 import kotlinx.coroutines.CoroutineScope
@@ -62,9 +63,14 @@ class AspireResourceViewModel(
         logProcessHandler.startNotify()
 
         cs.launch {
-            resource.logFlow.collect { entry ->
-                val outputType = if (entry.isStdErr) ProcessOutputTypes.STDERR else ProcessOutputTypes.STDOUT
-                logProcessHandler.notifyTextAvailable(entry.text + "\r\n", outputType)
+            resource.logFlow.collect { event ->
+                when (event) {
+                    AspireLogEvent.Started -> logConsole.clear()
+                    is AspireLogEvent.Entry -> {
+                        val outputType = if (event.isStdErr) ProcessOutputTypes.STDERR else ProcessOutputTypes.STDOUT
+                        logProcessHandler.notifyTextAvailable(event.text + "\r\n", outputType)
+                    }
+                }
             }
         }
 

@@ -14,7 +14,7 @@ import com.jetbrains.aspire.resources.AspireResourceCommandRequest
 import com.jetbrains.aspire.resources.AspireResourceCommandResponse
 import com.jetbrains.aspire.resources.AspireResourceUpdate
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.jetbrains.annotations.ApiStatus
@@ -55,7 +55,7 @@ internal class AspireCliResourceClient(
         }.watchResources().map { it.toAspireResourceUpdate(appHostId) }
     }
 
-    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireResourceLogEntry>> {
+    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireLogEvent.Entry>> {
         return AspireCliResourceWatcher {
             val cliPath = AspireCliLocator.getInstance(project).locate()
                 ?: throw ExecutionException(AspireCoreBundle.message("run.configuration.cli.error.cli.not.found"))

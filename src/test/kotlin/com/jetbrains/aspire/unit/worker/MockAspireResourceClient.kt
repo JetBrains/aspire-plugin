@@ -4,7 +4,7 @@ import com.jetbrains.aspire.resources.AspireResourceClient
 import com.jetbrains.aspire.resources.AspireResourceCommandRequest
 import com.jetbrains.aspire.resources.AspireResourceCommandResponse
 import com.jetbrains.aspire.resources.AspireResourceUpdate
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +26,7 @@ internal class MockAspireResourceClient : AspireResourceClient {
     val watchedResourceNames: MutableList<String> = Collections.synchronizedList(mutableListOf())
     val commandRequests: MutableList<AspireResourceCommandRequest> = Collections.synchronizedList(mutableListOf())
 
-    private val consoleLogFlows = MutableStateFlow<Map<String, MutableSharedFlow<List<AspireResourceLogEntry>>>>(emptyMap())
+    private val consoleLogFlows = MutableStateFlow<Map<String, MutableSharedFlow<List<AspireLogEvent.Entry>>>>(emptyMap())
     val consoleLogSubscriptionCount: Int get() = consoleLogFlows.value.values.sumOf { it.subscriptionCount.value }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,7 +56,7 @@ internal class MockAspireResourceClient : AspireResourceClient {
         return resourceUpdates
     }
 
-    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireResourceLogEntry>> {
+    override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireLogEvent.Entry>> {
         watchedResourceNames.add(resourceName)
         return consoleLogFlows.updateAndGet { flows ->
             if (resourceName in flows) flows else flows + (resourceName to MutableSharedFlow())

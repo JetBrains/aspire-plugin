@@ -11,9 +11,9 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import com.jetbrains.aspire.worker.AppHostListener
-import com.jetbrains.aspire.worker.AppHostLogEntry
 import com.jetbrains.aspire.worker.AspireAppHost.AppHostEnvironment
 import com.jetbrains.aspire.worker.AspireAppHostId
+import com.jetbrains.aspire.worker.AspireLogEvent
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -51,13 +51,13 @@ abstract class AspireExecutionListener(private val project: Project) : Execution
             AppHostEnvironment.EMPTY
         }
         val processHandler = getProcessHandler(handler)
-        val logFlow = MutableSharedFlow<AppHostLogEntry>(
+        val logFlow = MutableSharedFlow<AspireLogEvent.Entry>(
             replay = LOG_REPLAY_CAPACITY,
             onBufferOverflow = BufferOverflow.DROP_OLDEST
         )
         processHandler.addProcessListener(object : ProcessListener {
             override fun onTextAvailable(event: ProcessEvent, outputType: Key<*>) {
-                logFlow.tryEmit(AppHostLogEntry(event.text, outputType == ProcessOutputType.STDERR))
+                logFlow.tryEmit(AspireLogEvent.Entry(event.text, outputType == ProcessOutputType.STDERR))
             }
         })
 

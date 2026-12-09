@@ -29,7 +29,8 @@ import org.jetbrains.annotations.ApiStatus
  *
  * The parent resource is referenced by name in [AspireResourceData.parentName]; the resource tree is built by consumers.
  *
- * Log lines are kept in a [MutableSharedFlow] with a fixed replay capacity, so a lazily created
+ * The log starts with [AspireLogEvent.Started], followed by the log entries.
+ * Log events are kept in a [MutableSharedFlow] with a fixed replay capacity, so a lazily created
  * UI consumer receives the most recent history immediately, then continues to receive live emissions.
  * Older entries are dropped once the replay capacity is exceeded to bound memory.
  *
@@ -67,13 +68,14 @@ class AspireResource(
         get() = _data.value.displayName
 
 
-    private val _logFlow = MutableSharedFlow<AspireResourceLogEntry>(
+    private val _logFlow = MutableSharedFlow<AspireLogEvent>(
         replay = LOG_REPLAY_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-    override val logFlow: SharedFlow<AspireResourceLogEntry> = _logFlow.asSharedFlow()
+    override val logFlow: SharedFlow<AspireLogEvent> = _logFlow.asSharedFlow()
 
     init {
+        _logFlow.tryEmit(AspireLogEvent.Started)
         cs.launch {
             resourceLogWatcher.watchResourceConsoleLogs(resourceName)
                 .catch { cause ->

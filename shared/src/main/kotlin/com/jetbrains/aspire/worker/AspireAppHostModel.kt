@@ -12,7 +12,7 @@ interface AspireAppHostModel {
     val resources: StateFlow<List<AspireResourceModel>>
     val aspireDashboardUrl: StateFlow<String?>
     val aspireOtlpUrl: StateFlow<String?>
-    val logFlow: StateFlow<SharedFlow<AppHostLogEntry>?>
+    val logFlow: SharedFlow<AspireLogEvent>
 }
 
 @ApiStatus.Internal
@@ -30,7 +30,3 @@ enum class AspireAppHostStatus {
     Started,
     Stopped,
 }
-
-@ApiStatus.Internal
-@Serializable
-data class AppHostLogEntry(val text: String, val isStdErr: Boolean)

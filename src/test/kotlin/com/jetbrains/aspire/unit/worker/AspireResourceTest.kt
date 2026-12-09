@@ -9,9 +9,9 @@ import com.jetbrains.aspire.resources.AspireResourceCommandResponseKind
 import com.jetbrains.aspire.resources.AspireResourceLogWatcher
 import com.jetbrains.aspire.grpc.toAspireResourceData
 import com.jetbrains.aspire.worker.AspireAppHostId
+import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.worker.AspireResource
 import com.jetbrains.aspire.worker.AspireResourceData
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
@@ -35,8 +35,8 @@ internal class AspireResourceTest {
         val watcher = TestResourceLogWatcher()
         val commandExecutor = TestResourceCommandExecutor()
         val resource = AspireResource(data.id, data, this, watcher, commandExecutor)
-        val stdoutEntry = AspireResourceLogEntry("Resource output", false)
-        val stderrEntry = AspireResourceLogEntry("Resource error", true)
+        val stdoutEntry = AspireLogEvent.Entry("Resource output", false)
+        val stderrEntry = AspireLogEvent.Entry("Resource error", true)
         val logEntries = listOf(stdoutEntry, stderrEntry)
         testScheduler.runCurrent()
 
@@ -45,7 +45,7 @@ internal class AspireResourceTest {
 
         assertEquals(listOf(data.name), watcher.watchedResourceNames)
         assertEquals(data.id, resource.id)
-        assertEquals(logEntries, resource.logFlow.replayCache)
+        assertEquals(listOf(AspireLogEvent.Started) + logEntries, resource.logFlow.replayCache)
 
         resource.dispose()
     }
@@ -90,10 +90,10 @@ internal class AspireResourceTest {
     }
 
     private class TestResourceLogWatcher : AspireResourceLogWatcher {
-        val consoleLogUpdates = MutableSharedFlow<List<AspireResourceLogEntry>>(extraBufferCapacity = 64)
+        val consoleLogUpdates = MutableSharedFlow<List<AspireLogEvent.Entry>>(extraBufferCapacity = 64)
         val watchedResourceNames = mutableListOf<String>()
 
-        override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireResourceLogEntry>> {
+        override fun watchResourceConsoleLogs(resourceName: String): Flow<List<AspireLogEvent.Entry>> {
             watchedResourceNames.add(resourceName)
             return consoleLogUpdates
         }
