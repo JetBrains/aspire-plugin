@@ -93,9 +93,9 @@ class AspireAppHost(
         }
         .stateIn(cs, SharingStarted.Eagerly, null)
 
-    override val data: StateFlow<AspireAppHostData> = appHostState
-        .map { state -> toData(state) }
-        .stateIn(cs, SharingStarted.Eagerly, toData(appHostState.value))
+    override val data: StateFlow<AspireAppHostData> =
+        combine(appHostState, aspireDashboardUrl) { state, dashboardUrl -> toData(state, dashboardUrl) }
+            .stateIn(cs, SharingStarted.Eagerly, toData(appHostState.value, aspireDashboardUrl.value))
 
     init {
         project.messageBus.connect(cs)

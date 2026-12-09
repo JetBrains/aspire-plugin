@@ -173,6 +173,20 @@ internal class AspireAppHostTest {
     }
 
     @Test
+    fun `data contains the dashboard URL`() = timeoutRunBlocking {
+        val host = createAppHost()
+        val environment = createDefaultEnvironment()
+        val client = startAppHostAndWaitForResourceClient(host, environment)
+        val dashboard = resource("aspire-dashboard", "https://dashboard.example")
+        val update = upsert(dashboard)
+
+        client.resourceUpdates.emit(update)
+
+        val data = withTimeout(10.seconds) { host.data.first { it.dashboardUrl != null } }
+        assertEquals("https://dashboard.example", data.dashboardUrl)
+    }
+
+    @Test
     fun `dashboard resource retains its instance on update`() = timeoutRunBlocking {
         val host = createAppHost()
         val environment = createDefaultEnvironment()
