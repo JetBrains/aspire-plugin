@@ -9,7 +9,7 @@ import org.jetbrains.annotations.ApiStatus
 interface AspireAppHostModel {
     val id: AspireAppHostId
     val data: StateFlow<AspireAppHostData>
-    val rootResources: StateFlow<List<AspireResourceModel>>
+    val resources: StateFlow<List<AspireResourceModel>>
     val aspireDashboardUrl: StateFlow<String?>
     val aspireOtlpUrl: StateFlow<String?>
     val logFlow: StateFlow<SharedFlow<AppHostLogEntry>?>

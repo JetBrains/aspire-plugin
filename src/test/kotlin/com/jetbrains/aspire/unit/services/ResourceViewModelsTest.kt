@@ -9,15 +9,11 @@ import com.intellij.testFramework.replaceService
 import com.jetbrains.aspire.settings.AspireSettings
 import com.jetbrains.aspire.services.toResourceViewModels
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspireResourceData
-import com.jetbrains.aspire.worker.AspireResourceId
-import com.jetbrains.aspire.worker.AspireResourceLogEntry
 import com.jetbrains.aspire.worker.AspireResourceModel
-import com.jetbrains.aspire.worker.ResourceLaunchConfigurationType
 import com.jetbrains.aspire.worker.ResourceKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -56,10 +52,10 @@ class ResourceViewModelsTest {
         val project = ProjectManager.getInstance().defaultProject
         val parent = Disposer.newDisposable("parent")
         Disposer.register(testRootDisposable, parent)
-        val resource = TestResource("resource")
+        val resource = TestAspireResourceModel("resource")
         val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(resource))
 
-        val viewModels = resources.toResourceViewModels(project, backgroundScope, parent)
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
 
         runCurrent()
         val viewModel = viewModels.value.single()
@@ -71,11 +67,11 @@ class ResourceViewModelsTest {
         val project = ProjectManager.getInstance().defaultProject
         val parent = Disposer.newDisposable("parent")
         Disposer.register(testRootDisposable, parent)
-        val container = TestResource("container", ResourceKind.Container)
-        val projectResource = TestResource("project", ResourceKind.Project)
+        val container = TestAspireResourceModel("container", kind = ResourceKind.Container)
+        val projectResource = TestAspireResourceModel("project", kind = ResourceKind.Project)
         val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(container, projectResource))
 
-        val viewModels = resources.toResourceViewModels(project, backgroundScope, parent)
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
 
         runCurrent()
         val first = viewModels.value
@@ -93,10 +89,12 @@ class ResourceViewModelsTest {
         val project = ProjectManager.getInstance().defaultProject
         val parent = Disposer.newDisposable("parent")
         Disposer.register(testRootDisposable, parent)
-        val firstResource = TestResource("api", appHostId = AspireAppHostId("first-app-host"))
-        val secondResource = TestResource("api", appHostId = AspireAppHostId("second-app-host"))
+        val firstAppHostId = AspireAppHostId("first-app-host")
+        val secondAppHostId = AspireAppHostId("second-app-host")
+        val firstResource = TestAspireResourceModel("api", appHostId = firstAppHostId)
+        val secondResource = TestAspireResourceModel("api", appHostId = secondAppHostId)
         val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(firstResource))
-        val viewModels = resources.toResourceViewModels(project, backgroundScope, parent)
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
         runCurrent()
         val firstViewModel = viewModels.value.single()
 
@@ -114,11 +112,11 @@ class ResourceViewModelsTest {
         val project = ProjectManager.getInstance().defaultProject
         val parent = Disposer.newDisposable("parent")
         Disposer.register(testRootDisposable, parent)
-        val oldResource = TestResource("old")
-        val newResource = TestResource("new")
+        val oldResource = TestAspireResourceModel("old")
+        val newResource = TestAspireResourceModel("new")
         val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(oldResource))
 
-        val viewModels = resources.toResourceViewModels(project, backgroundScope, parent)
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
         runCurrent()
         val oldViewModel = viewModels.value.single()
 
@@ -130,54 +128,67 @@ class ResourceViewModelsTest {
         assertFalse(Disposer.tryRegister(oldViewModel) {})
     }
 
-    private class TestResource(
-        resourceName: String,
-        kind: ResourceKind = ResourceKind.Unknown,
-        appHostId: AspireAppHostId = AspireAppHostId("app-host"),
-    ) : AspireResourceModel {
-        override val id = AspireResourceId(appHostId, resourceName)
-        override val data = MutableStateFlow(
-            AspireResourceData(
-                id = id,
-                uid = "uid-$resourceName",
-                name = resourceName,
-                kind = kind,
-                launchConfigurationType = ResourceLaunchConfigurationType.Unknown,
-                resourceType = "Project",
-                resourceTypeDisplayName = "Project",
-                displayName = resourceName,
-                state = null,
-                stateStyle = null,
-                isHidden = false,
-                healthStatus = null,
-                urls = emptyList(),
-                environment = emptyList(),
-                volumes = emptyList(),
-                relationships = emptyList(),
-                parentName = null,
-                commands = emptyList(),
-                createdAt = null,
-                startedAt = null,
-                stoppedAt = null,
-                exitCode = null,
-                pid = null,
-                projectPath = null,
-                executablePath = null,
-                executableWorkDir = null,
-                args = null,
-                containerImage = null,
-                containerId = null,
-                containerPorts = null,
-                containerCommand = null,
-                containerArgs = null,
-                containerLifetime = null,
-                connectionString = null,
-                source = null,
-                value = null,
-                isTerminalEnabled = false,
-            )
-        )
-        override val childrenResources = MutableStateFlow<List<AspireResourceModel>>(emptyList())
-        override val logFlow = MutableSharedFlow<AspireResourceLogEntry>()
+    @Test
+    fun `child view model moves under its parent view model when the parent arrives`() = runTest {
+        val project = ProjectManager.getInstance().defaultProject
+        val parent = Disposer.newDisposable("parent")
+        Disposer.register(testRootDisposable, parent)
+        val parentResource = TestAspireResourceModel("parent-resource")
+        val childResource = TestAspireResourceModel("child-resource", parentName = "parent-resource")
+        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(childResource))
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
+        runCurrent()
+        val topLevelChildViewModel = viewModels.value.single()
+
+        resources.value = listOf(childResource, parentResource)
+        runCurrent()
+
+        val parentViewModel = viewModels.value.single()
+        val childViewModel = parentViewModel.getServices(project).single()
+        assertEquals("parent-resource", parentViewModel.resourceName)
+        assertEquals("child-resource", childViewModel.resourceName)
+        assertFalse(Disposer.tryRegister(topLevelChildViewModel) {})
+    }
+
+    @Test
+    fun `removing a parent moves its child view model to the top level`() = runTest {
+        val project = ProjectManager.getInstance().defaultProject
+        val parent = Disposer.newDisposable("parent")
+        Disposer.register(testRootDisposable, parent)
+        val parentResource = TestAspireResourceModel("parent-resource")
+        val childResource = TestAspireResourceModel("child-resource", parentName = "parent-resource")
+        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parentResource, childResource))
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
+        runCurrent()
+        val parentViewModel = viewModels.value.single()
+
+        resources.value = listOf(childResource)
+        runCurrent()
+
+        val childViewModel = viewModels.value.single()
+        assertEquals("child-resource", childViewModel.resourceName)
+        assertFalse(Disposer.tryRegister(parentViewModel) {})
+    }
+
+    @Test
+    fun `hidden parent arriving after its child keeps the child view model without re-emitting`() = runTest {
+        val project = ProjectManager.getInstance().defaultProject
+        val parent = Disposer.newDisposable("parent")
+        Disposer.register(testRootDisposable, parent)
+        val hiddenParentResource = TestAspireResourceModel("parent-resource", isHidden = true)
+        val childResource = TestAspireResourceModel("child-resource", parentName = "parent-resource")
+        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(childResource))
+        val viewModels = resources.toResourceViewModels(null, project, backgroundScope, parent)
+        var emissions = 0
+        backgroundScope.launch { viewModels.collect { emissions++ } }
+        runCurrent()
+        val childViewModel = viewModels.value.single()
+        val emissionsBeforeParent = emissions
+
+        resources.value = listOf(childResource, hiddenParentResource)
+        runCurrent()
+
+        assertSame(childViewModel, viewModels.value.single())
+        assertEquals(emissionsBeforeParent, emissions)
     }
 }

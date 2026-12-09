@@ -13,7 +13,6 @@ import com.jetbrains.aspire.rider.generated.AspireRdSessionLaunchMode
 import com.jetbrains.aspire.rider.generated.ExecuteResourceCommandRequest
 import com.jetbrains.aspire.sessions.SessionLaunchMode
 import com.jetbrains.aspire.sessions.SessionLaunchPreferenceService
-import com.jetbrains.aspire.util.findResource
 import com.jetbrains.aspire.worker.AspireResource
 import com.jetbrains.aspire.worker.AspireWorker
 import com.jetbrains.aspire.worker.projectFilePath
@@ -70,7 +69,7 @@ internal class RiderResourceProtocolListener : SolutionExtListener<AspirePluginM
         return AspireWorker.getInstance(project)
             .appHosts
             .value
-            .firstNotNullOfOrNull { appHost -> appHost.findResource(predicate) }
+            .firstNotNullOfOrNull { appHost -> appHost.resources.value.firstOrNull(predicate) }
     }
 
     private suspend fun notifyAboutMissingResource(project: Project, resourceName: String) =

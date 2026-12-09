@@ -10,7 +10,6 @@ import org.jetbrains.annotations.ApiStatus
 interface AspireResourceModel {
     val id: AspireResourceId
     val data: StateFlow<AspireResourceData>
-    val childrenResources: StateFlow<List<AspireResourceModel>>
     val logFlow: SharedFlow<AspireResourceLogEntry>
 }
 

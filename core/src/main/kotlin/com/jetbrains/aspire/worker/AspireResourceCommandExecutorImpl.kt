@@ -1,7 +1,6 @@
 package com.jetbrains.aspire.worker
 
 import com.intellij.openapi.project.Project
-import com.jetbrains.aspire.util.findResource
 
 internal class AspireResourceCommandExecutorImpl(private val project: Project) : AspireResourceCommandExecutor {
     override suspend fun executeCommand(resourceId: AspireResourceId, commandName: String) {
@@ -13,5 +12,7 @@ internal class AspireResourceCommandExecutorImpl(private val project: Project) :
         AspireWorker
             .getInstance(project)
             .getAppHostById(resourceId.appHostId)
-            ?.findResource { it.resourceName == resourceId.resourceName }
+            ?.resources
+            ?.value
+            ?.firstOrNull { it.resourceName == resourceId.resourceName }
 }

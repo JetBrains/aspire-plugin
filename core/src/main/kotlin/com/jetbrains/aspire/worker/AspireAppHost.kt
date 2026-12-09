@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * This class does not start or stop the AppHost process directly, as this is handled
  * separately through run configurations. Instead, it subscribes to [AppHostListener] events
  * to track the AppHost lifecycle state ([appHostState]), including the environment of each launch,
- * and owns the resource client supplied to [ResourceTreeManager].
+ * and owns the resource client supplied to [AppHostResourceManager].
  *
  * @param appHostPath path to the main project file (.csproj or .cs) of the AppHost
  */
@@ -63,15 +63,15 @@ class AspireAppHost(
     val appHostState: StateFlow<AspireAppHostState> = mutableAppHostState.asStateFlow()
 
     private val resourceClient = MutableStateFlow<AspireResourceClient?>(null)
-    private val resourceTreeManager = ResourceTreeManager(project, cs, this, resourceClient)
+    private val resourceManager = AppHostResourceManager(project, cs, this, resourceClient)
 
-    override val rootResources: StateFlow<List<AspireResource>>
-        get() = resourceTreeManager.rootResources
+    override val resources: StateFlow<List<AspireResource>>
+        get() = resourceManager.resources
     val projectResources: StateFlow<Map<Path, List<AspireResource>>>
-        get() = resourceTreeManager.projectResources
+        get() = resourceManager.projectResources
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val aspireDashboardUrl: StateFlow<String?> = rootResources
+    override val aspireDashboardUrl: StateFlow<String?> = resources
         .map { resources -> resources.firstOrNull { it.displayName == "aspire-dashboard" } }
         .flatMapLatest { resource ->
             resource?.data?.map { selectDashboardUrl(it.urls) } ?: flowOf(null)
@@ -79,7 +79,7 @@ class AspireAppHost(
         .stateIn(cs, SharingStarted.Eagerly, null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override val aspireOtlpUrl: StateFlow<String?> = rootResources
+    override val aspireOtlpUrl: StateFlow<String?> = resources
         .map { resources -> resources.firstOrNull { it.displayName == "aspire-dashboard" } }
         .flatMapLatest { resource ->
             resource?.data?.map { selectOtlpUrl(it.urls) } ?: flowOf(null)
@@ -118,7 +118,7 @@ class AspireAppHost(
                     withContext(NonCancellable) {
                         resourceClient.value = null
                         try {
-                            resourceTreeManager.awaitResourceObservationStopped()
+                            resourceManager.awaitResourceObservationStopped()
                         } finally {
                             client.shutdown()
                         }

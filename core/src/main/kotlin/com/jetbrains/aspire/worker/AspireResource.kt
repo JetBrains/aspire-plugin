@@ -2,6 +2,7 @@
 
 package com.jetbrains.aspire.worker
 
+import com.intellij.diagnostic.rethrowControlFlowException
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.diagnostic.trace
@@ -17,7 +18,6 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.jetbrains.annotations.ApiStatus
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Represents a single resource running within an Aspire AppHost.
@@ -26,20 +26,21 @@ import kotlin.coroutines.cancellation.CancellationException
  * - Tracking the resource's current state via [data] (type, status, properties, endpoints, etc.)
  * - Collecting resource console logs into a bounded in-memory buffer exposed as [logFlow]
  * - Executing resource commands (start, stop, restart) via the dashboard gRPC client
- * - Managing child resources in a parent-child tree structure ([childrenResources])
+ *
+ * The parent resource is referenced by name in [AspireResourceData.parentName]; the resource tree is built by consumers.
  *
  * Log lines are kept in a [MutableSharedFlow] with a fixed replay capacity, so a lazily created
  * UI consumer receives the most recent history immediately, then continues to receive live emissions.
  * Older entries are dropped once the replay capacity is exceeded to bound memory.
  *
- * Instances are created and managed exclusively by [ResourceTreeManager]. The [update] method
+ * Instances are created and managed exclusively by [AppHostResourceManager]. The [update] method
  * is internal and should only be called by the owning resource manager to apply state changes
  * received from the dashboard.
  *
  * @param id the unique identifier of this resource within the AppHost
  * @param initialData the initial state data for this resource
  *
- * @see ResourceTreeManager for resource lifecycle management
+ * @see AppHostResourceManager for resource lifecycle management
  * @see AspireAppHost for the parent AppHost
  */
 @ApiStatus.Internal
@@ -65,11 +66,6 @@ class AspireResource(
     val displayName: String
         get() = _data.value.displayName
 
-    val parentName: String?
-        get() = _data.value.parentName
-
-    private val _childrenResources = MutableStateFlow<List<AspireResource>>(emptyList())
-    override val childrenResources: StateFlow<List<AspireResource>> = _childrenResources.asStateFlow()
 
     private val _logFlow = MutableSharedFlow<AspireResourceLogEntry>(
         replay = LOG_REPLAY_CAPACITY,
@@ -81,7 +77,7 @@ class AspireResource(
         cs.launch {
             resourceLogWatcher.watchResourceConsoleLogs(resourceName)
                 .catch { cause ->
-                    if (cause is CancellationException) throw cause
+                    rethrowControlFlowException(cause)
                     LOG.trace { "Console log stream for $resourceName ended: ${cause.message}" }
                 }
                 .collect { logEntries ->
@@ -96,22 +92,11 @@ class AspireResource(
     /**
      * Updates the resource state with new data from the dashboard.
      *
-     * This method is internal and should only be called by [ResourceTreeManager]
+     * This method is internal and should only be called by [AppHostResourceManager]
      * when processing resource upsert events from the gRPC stream.
      */
     internal fun update(data: AspireResourceData) {
         _data.value = data
-    }
-
-    fun addChildResource(resource: AspireResource) {
-        _childrenResources.update { current ->
-            if (resource in current) current
-            else current + resource
-        }
-    }
-
-    fun removeChildResource(resource: AspireResource) {
-        _childrenResources.update { it - resource }
     }
 
     suspend fun executeCommand(commandName: String): AspireResourceCommandResponse {

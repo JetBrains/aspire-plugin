@@ -25,7 +25,8 @@ import org.jetbrains.annotations.ApiStatus
 class AspireResourceViewModel(
     private val project: Project,
     parentCs: CoroutineScope,
-    private val resource: AspireResourceModel
+    private val resource: AspireResourceModel,
+    allResources: Flow<List<AspireResourceModel>>
 ) : ServiceViewProvidingContributor<AspireResourceViewModel, AspireResourceViewModel>, Disposable {
     companion object {
         private val LOG = logger<AspireResourceViewModel>()
@@ -55,8 +56,7 @@ class AspireResourceViewModel(
             )
 
     private val childViewModels: StateFlow<List<AspireResourceViewModel>> =
-        resource.childrenResources
-            .toResourceViewModels(project, cs, this)
+        allResources.toResourceViewModels(resourceName, project, cs, this)
 
     init {
         logProcessHandler.startNotify()

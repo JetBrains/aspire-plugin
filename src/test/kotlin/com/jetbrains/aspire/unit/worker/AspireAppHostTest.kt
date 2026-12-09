@@ -100,7 +100,7 @@ internal class AspireAppHostTest {
         client.resourceUpdates.emit(update)
 
         withTimeout(10.seconds) {
-            host.rootResources.first { resources -> resources.any { it.resourceName == "other" } }
+            host.resources.first { resources -> resources.any { it.resourceName == "other" } }
         }
         assertEquals(null, host.aspireDashboardUrl.value)
     }
@@ -127,7 +127,7 @@ internal class AspireAppHostTest {
         val otherUpdate = upsert(other)
         client.resourceUpdates.emit(otherUpdate)
         withTimeout(10.seconds) {
-            host.rootResources.first { resources -> resources.any { it.resourceName == "aspire-dashboard" } }
+            host.resources.first { resources -> resources.any { it.resourceName == "aspire-dashboard" } }
         }
 
         val dashboard = resource("dashboard-instance", "https://dashboard.example", displayName = "aspire-dashboard")
@@ -178,14 +178,14 @@ internal class AspireAppHostTest {
         val initialUpdate = upsert(initialDashboard)
         client.resourceUpdates.emit(initialUpdate)
         host.awaitDashboardUrl("https://dashboard.example/secure")
-        val dashboard = host.rootResources.value.single { it.resourceName == "aspire-dashboard" }
+        val dashboard = host.resources.value.single { it.resourceName == "aspire-dashboard" }
 
         val newDashboard = resource("aspire-dashboard", "https://dashboard.example/new")
         val newUpdate = upsert(newDashboard)
         client.resourceUpdates.emit(newUpdate)
         host.awaitDashboardUrl("https://dashboard.example/new")
 
-        assertSame(dashboard, host.rootResources.value.single { it.resourceName == "aspire-dashboard" })
+        assertSame(dashboard, host.resources.value.single { it.resourceName == "aspire-dashboard" })
     }
 
     @Test
@@ -331,7 +331,7 @@ internal class AspireAppHostTest {
         host.awaitDashboardUrl("https://dashboard.example/cli")
         client.awaitConsoleLogSubscriptions(1)
         var resourcesClearedAtShutdown: Boolean? = null
-        client.onShutdown = { resourcesClearedAtShutdown = host.rootResources.value.isEmpty() }
+        client.onShutdown = { resourcesClearedAtShutdown = host.resources.value.isEmpty() }
 
         stopAppHost(host)
         withTimeout(10.seconds) {
@@ -370,18 +370,18 @@ internal class AspireAppHostTest {
         client.resourceUpdates.emit(update)
         host.awaitDashboardUrl("https://dashboard.example")
         var resourcesClearedAtShutdown: Boolean? = null
-        client.onShutdown = { resourcesClearedAtShutdown = host.rootResources.value.isEmpty() }
+        client.onShutdown = { resourcesClearedAtShutdown = host.resources.value.isEmpty() }
         client.awaitConsoleLogSubscriptions(1)
 
         Disposer.dispose(host)
         withTimeout(10.seconds) {
             client.isShutdown.first { it }
             client.resourceUpdates.subscriptionCount.first { it == 0 }
-            host.rootResources.first { it.isEmpty() }
+            host.resources.first { it.isEmpty() }
         }
 
         assertEquals(1, client.shutdownCount)
-        assertTrue(host.rootResources.value.isEmpty())
+        assertTrue(host.resources.value.isEmpty())
         assertEquals(0, client.resourceSubscriptionsAtShutdown)
         assertEquals(0, client.consoleLogSubscriptionsAtShutdown)
         assertEquals(true, resourcesClearedAtShutdown)
@@ -399,7 +399,7 @@ internal class AspireAppHostTest {
             host.awaitDashboardUrl("https://dashboard.example")
             firstClient.awaitConsoleLogSubscriptions(1)
             var resourcesClearedAtShutdown: Boolean? = null
-            firstClient.onShutdown = { resourcesClearedAtShutdown = host.rootResources.value.isEmpty() }
+            firstClient.onShutdown = { resourcesClearedAtShutdown = host.resources.value.isEmpty() }
             val environment = AspireAppHost.AppHostEnvironment("http://localhost:18889", null, null)
 
             val secondClient = startAppHostAndWaitForResourceClient(host, environment)
@@ -409,7 +409,7 @@ internal class AspireAppHostTest {
             assertEquals(0, firstClient.resourceSubscriptionsAtShutdown)
             assertEquals(0, firstClient.consoleLogSubscriptionsAtShutdown)
             assertEquals(true, resourcesClearedAtShutdown)
-            assertTrue(host.rootResources.value.isEmpty())
+            assertTrue(host.resources.value.isEmpty())
         }
 
     @Test
@@ -439,7 +439,7 @@ internal class AspireAppHostTest {
         host.awaitDashboardUrl("https://dashboard.example")
         client.awaitConsoleLogSubscriptions(1)
         var resourcesClearedAtShutdown: Boolean? = null
-        client.onShutdown = { resourcesClearedAtShutdown = host.rootResources.value.isEmpty() }
+        client.onShutdown = { resourcesClearedAtShutdown = host.resources.value.isEmpty() }
 
         hostScope.cancel()
         withTimeout(10.seconds) {
@@ -464,7 +464,7 @@ internal class AspireAppHostTest {
         stopAppHost(host)
         withTimeout(10.seconds) {
             firstClient.isShutdown.first { it }
-            host.rootResources.first { it.isEmpty() }
+            host.resources.first { it.isEmpty() }
         }
         val environment = AspireAppHost.AppHostEnvironment("http://localhost:18889", null, null)
         val secondDashboard = resource("aspire-dashboard", "https://dashboard.example/second")

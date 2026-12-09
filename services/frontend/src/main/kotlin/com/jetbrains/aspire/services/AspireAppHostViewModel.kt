@@ -60,8 +60,7 @@ internal class AspireAppHostViewModel(
         .stateIn(cs, SharingStarted.Eagerly, AppHostUiState.Initial)
 
     private val resourceViewModels: StateFlow<List<AspireResourceViewModel>> =
-        appHost.rootResources
-            .toResourceViewModels(project, cs, this)
+        appHost.resources.toResourceViewModels(null, project, cs, this)
 
     init {
         logProcessHandler.startNotify()
