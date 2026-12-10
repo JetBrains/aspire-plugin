@@ -1,5 +1,7 @@
 package com.jetbrains.aspire.rider.run.host
 
+import com.intellij.execution.RunManager
+import com.intellij.execution.RunnerAndConfigurationSettings
 import com.intellij.execution.actions.ConfigurationContext
 import com.intellij.execution.actions.LazyRunConfigurationProducer
 import com.intellij.execution.configurations.ConfigurationTypeUtil
@@ -21,6 +23,13 @@ internal class AspireHostRunConfigurationProducer : LazyRunConfigurationProducer
         ConfigurationTypeUtil
             .findConfigurationType(AspireConfigurationType::class.java)
             .hostFactory
+
+    // AspireConfigurationType also hosts AspireFileConfiguration, so the default implementation
+    // would pass file configurations to isConfigurationFromContext and fail with ClassCastException.
+    override fun getConfigurationSettingsList(runManager: RunManager): List<RunnerAndConfigurationSettings> =
+        super
+            .getConfigurationSettingsList(runManager)
+            .filter { it.configuration is AspireHostConfiguration }
 
     override fun isConfigurationFromContext(
         configuration: AspireHostConfiguration,
