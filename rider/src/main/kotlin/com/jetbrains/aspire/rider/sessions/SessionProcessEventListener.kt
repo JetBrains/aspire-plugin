@@ -158,6 +158,10 @@ internal class SessionProcessEventListener(
             private const val BUFFER_SIZE_LIMIT = 8192
         }
 
+        private val buffer = StringBuilder()
+        private val lock = Any()
+        private val isFlushedOnLimit: AtomicBoolean = AtomicBoolean(false)
+
         init {
             lifetime.launch {
                 while (lifetime.isAlive) {
@@ -169,10 +173,6 @@ internal class SessionProcessEventListener(
                 }
             }
         }
-
-        private val buffer = StringBuilder()
-        private val lock = Any()
-        private val isFlushedOnLimit: AtomicBoolean = AtomicBoolean(false)
 
         fun append(text: String) {
             synchronized(lock) {

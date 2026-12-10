@@ -12,6 +12,7 @@
 
 - [RIDER-146138](https://youtrack.jetbrains.com/issue/RIDER-146138) Aspire run configuration can be created with an empty target framework
 - `ClassCastException` in the Aspire AppHost run configuration producer when a solution has file-based Aspire run configurations
+- `NullPointerException` in the session log buffer when an Aspire resource project starts
 
 ## [2.10.1] - 2026-12-08
 
