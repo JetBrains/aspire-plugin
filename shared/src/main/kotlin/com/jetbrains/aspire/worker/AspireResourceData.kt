@@ -1,17 +1,8 @@
 package com.jetbrains.aspire.worker
 
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.ApiStatus
-
-@ApiStatus.Internal
-interface AspireResourceModel {
-    val id: AspireResourceId
-    val data: StateFlow<AspireResourceData>
-    val logFlow: SharedFlow<AspireLogEvent>
-}
 
 @ApiStatus.Internal
 @Serializable

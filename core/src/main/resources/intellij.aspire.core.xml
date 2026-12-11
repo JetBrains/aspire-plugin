@@ -77,8 +77,6 @@
                         serviceImplementation="com.jetbrains.aspire.worker.AspireResourceCommandExecutorImpl"/>
         <projectService serviceInterface="com.jetbrains.aspire.worker.AspireAppHostResourcesProvider"
                         serviceImplementation="com.jetbrains.aspire.worker.AspireAppHostResourcesProviderImpl"/>
-        <projectService serviceInterface="com.jetbrains.aspire.worker.AspireServicesModelProvider"
-                        serviceImplementation="com.jetbrains.aspire.worker.AspireServicesModelProviderImpl"/>
 
         <configurationType implementation="com.jetbrains.aspire.run.cli.AspireCliConfigurationType"/>
         <programRunner implementation="com.jetbrains.aspire.run.cli.AspireCliProgramRunner"/>

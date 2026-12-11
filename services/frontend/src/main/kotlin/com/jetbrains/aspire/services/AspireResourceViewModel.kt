@@ -15,7 +15,6 @@ import com.intellij.platform.util.coroutines.childScope
 import com.intellij.terminal.TerminalExecutionConsoleBuilder
 import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.worker.AspireResourceData
-import com.jetbrains.aspire.worker.AspireResourceModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.*
@@ -26,8 +25,9 @@ import org.jetbrains.annotations.ApiStatus
 class AspireResourceViewModel(
     private val project: Project,
     parentCs: CoroutineScope,
-    private val resource: AspireResourceModel,
-    allResources: Flow<List<AspireResourceModel>>
+    private val api: AspireServicesApi,
+    initialData: AspireResourceData,
+    allResources: StateFlow<List<AspireResourceData>>
 ) : ServiceViewProvidingContributor<AspireResourceViewModel, AspireResourceViewModel>, Disposable {
     companion object {
         private val LOG = logger<AspireResourceViewModel>()
@@ -37,9 +37,12 @@ class AspireResourceViewModel(
 
     private val descriptor by lazy { AspireResourceServiceViewDescriptor(this) }
 
-    val id = resource.id
+    val id = initialData.id
     val resourceName: String = id.resourceName
-    val resourceData: StateFlow<AspireResourceData> = resource.data
+    val resourceData: StateFlow<AspireResourceData> =
+        allResources
+            .mapNotNull { resources -> resources.firstOrNull { it.id == id } }
+            .stateIn(cs, SharingStarted.Eagerly, initialData)
 
     private val logProcessHandler = LogProcessHandler()
     private val logConsole = TerminalExecutionConsoleBuilder(project)
@@ -57,13 +60,13 @@ class AspireResourceViewModel(
             )
 
     private val childViewModels: StateFlow<List<AspireResourceViewModel>> =
-        allResources.toResourceViewModels(resourceName, project, cs, this)
+        allResources.childResourceViewModels(resourceName, project, cs, this, api)
 
     init {
         logProcessHandler.startNotify()
 
         cs.launch {
-            resource.logFlow.collect { event ->
+            api.getResourceLogs(project, id).collect { event ->
                 when (event) {
                     AspireLogEvent.Started -> logConsole.clear()
                     is AspireLogEvent.Entry -> {

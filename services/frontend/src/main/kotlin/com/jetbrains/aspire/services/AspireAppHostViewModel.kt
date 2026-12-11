@@ -4,6 +4,7 @@ package com.jetbrains.aspire.services
 
 import com.intellij.execution.process.ProcessOutputTypes
 import com.intellij.execution.services.ServiceEventListener
+import com.intellij.execution.services.ServiceViewDescriptor
 import com.intellij.execution.services.ServiceViewManager
 import com.intellij.execution.services.ServiceViewProvidingContributor
 import com.intellij.openapi.Disposable
@@ -15,24 +16,26 @@ import com.intellij.platform.util.coroutines.childScope
 import com.intellij.terminal.TerminalExecutionConsoleBuilder
 import com.jetbrains.aspire.worker.AspireAppHostData
 import com.jetbrains.aspire.worker.AspireAppHostId
-import com.jetbrains.aspire.worker.AspireAppHostModel
 import com.jetbrains.aspire.worker.AspireAppHostStatus
 import com.jetbrains.aspire.worker.AspireLogEvent
+import com.jetbrains.aspire.worker.AspireResourceData
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.jetbrains.annotations.ApiStatus
 import javax.swing.JComponent
 
-internal class AspireAppHostViewModel(
+@ApiStatus.Internal
+class AspireAppHostViewModel(
     private val project: Project,
     parentCs: CoroutineScope,
-    private val appHost: AspireAppHostModel
+    private val api: AspireServicesApi,
+    initialData: AspireAppHostData,
+    allAppHosts: StateFlow<List<AspireAppHostData>>
 ) : ServiceViewProvidingContributor<AspireResourceViewModel, AspireAppHostViewModel>, Disposable {
     companion object {
         private val LOG = logger<AspireAppHostViewModel>()
 
-        @ApiStatus.Internal
-        fun createUiState(status: AspireAppHostStatus, consoleComponent: JComponent): AppHostUiState =
+        internal fun createUiState(status: AspireAppHostStatus, consoleComponent: JComponent): AppHostUiState =
             when (status) {
                 AspireAppHostStatus.Inactive -> AppHostUiState.Initial
                 AspireAppHostStatus.Started -> AppHostUiState.Active(consoleComponent)
@@ -44,10 +47,12 @@ internal class AspireAppHostViewModel(
 
     private val descriptor by lazy { AspireAppHostServiceViewDescriptor(this) }
 
-    val id: AspireAppHostId = appHost.id
-    val displayName: String = appHost.data.value.name
-    val appHostData: StateFlow<AspireAppHostData> = appHost.data
-    val aspireDashboardUrl: StateFlow<String?> = appHost.aspireDashboardUrl
+    val id: AspireAppHostId = initialData.id
+    val displayName: String = initialData.name
+    val appHostData: StateFlow<AspireAppHostData> =
+        allAppHosts
+            .mapNotNull { appHosts -> appHosts.firstOrNull { it.id == id } }
+            .stateIn(cs, SharingStarted.Eagerly, initialData)
 
     private val logProcessHandler = LogProcessHandler()
     private val logConsole = TerminalExecutionConsoleBuilder(project)
@@ -56,18 +61,24 @@ internal class AspireAppHostViewModel(
         .apply { attachToProcess(logProcessHandler) }
         .also { Disposer.register(this, it) }
 
-    val uiState: StateFlow<AppHostUiState> = appHost.data
+    internal val uiState: StateFlow<AppHostUiState> = appHostData
         .map { data -> createUiState(data.status, logConsole.component) }
         .stateIn(cs, SharingStarted.Eagerly, AppHostUiState.Initial)
 
-    private val resourceViewModels: StateFlow<List<AspireResourceViewModel>> =
-        appHost.resources.toResourceViewModels(null, project, cs, this)
+    private val allResources: StateFlow<List<AspireResourceData>> =
+        flow {
+            val resources = api.getResources(project, id)
+            emitAll(resources)
+        }.stateIn(cs, SharingStarted.Eagerly, emptyList())
+
+    private val rootResourceViewModels: StateFlow<List<AspireResourceViewModel>> =
+        allResources.childResourceViewModels(null, project, cs, this, api)
 
     init {
         logProcessHandler.startNotify()
 
         cs.launch {
-            appHost.logFlow.collect { event ->
+            api.getAppHostLogs(project, id).collect { event ->
                 when (event) {
                     AspireLogEvent.Started -> logConsole.clear()
                     is AspireLogEvent.Entry -> {
@@ -89,7 +100,7 @@ internal class AspireAppHostViewModel(
         }
 
         cs.launch {
-            resourceViewModels
+            rootResourceViewModels
                 .drop(1)
                 .collect {
                     sendServiceChildrenChangedEvent()
@@ -98,7 +109,7 @@ internal class AspireAppHostViewModel(
         }
     }
 
-    override fun getViewDescriptor(project: Project) = descriptor
+    override fun getViewDescriptor(project: Project): ServiceViewDescriptor = descriptor
 
     override fun asService(): AspireAppHostViewModel = this
 
@@ -107,7 +118,7 @@ internal class AspireAppHostViewModel(
         resourceViewModel: AspireResourceViewModel
     ) = resourceViewModel.getViewDescriptor(project)
 
-    override fun getServices(project: Project) = resourceViewModels.value
+    override fun getServices(project: Project) = rootResourceViewModels.value
 
     private fun selectAppHost() {
         ServiceViewManager

@@ -1,13 +1,12 @@
 package com.jetbrains.aspire.services
 
-import com.intellij.openapi.components.serviceAsync
 import com.intellij.openapi.project.Project
 import com.jetbrains.aspire.worker.AspireAppHostData
 import com.jetbrains.aspire.worker.AspireAppHostId
 import com.jetbrains.aspire.worker.AspireLogEvent
 import com.jetbrains.aspire.worker.AspireResourceData
 import com.jetbrains.aspire.worker.AspireResourceId
-import com.jetbrains.aspire.worker.AspireServicesModelProvider
+import com.jetbrains.aspire.worker.AspireWorker
 import kotlinx.coroutines.flow.Flow
 
 internal class AspireServicesApiImpl : AspireServicesApi {
@@ -23,6 +22,6 @@ internal class AspireServicesApiImpl : AspireServicesApi {
     override suspend fun getResourceLogs(project: Project, resourceId: AspireResourceId): Flow<AspireLogEvent> =
         flows(project).resourceLogs(resourceId)
 
-    private suspend fun flows(project: Project): AspireServicesFlows =
-        AspireServicesFlows(project.serviceAsync<AspireServicesModelProvider>().appHosts)
+    private fun flows(project: Project): AspireServicesFlows =
+        AspireServicesFlows(AspireWorker.getInstance(project).appHosts)
 }
