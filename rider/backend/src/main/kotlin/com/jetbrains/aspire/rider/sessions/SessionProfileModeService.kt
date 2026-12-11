@@ -7,10 +7,11 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.components.service
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionProfile
-import org.jetbrains.annotations.ApiStatus
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.nio.file.Path
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ConcurrentMap
 
 /**
  * Service responsible for storing the debug mode state of session profiles.
@@ -19,23 +20,25 @@ import java.util.concurrent.ConcurrentMap
  *
  * @see DotNetSessionProfile
  */
-@ApiStatus.Internal
 @Service(Service.Level.PROJECT)
-class SessionProfileModeService(private val project: Project) {
+internal class SessionProfileModeService(private val project: Project) {
     companion object {
         fun getInstance(project: Project): SessionProfileModeService = project.service()
     }
 
-    private val sessionProfiles: ConcurrentMap<Path, Boolean> = ConcurrentHashMap()
+    private val _sessionProfileModes = MutableStateFlow<Map<Path, Boolean>>(emptyMap())
 
-    fun isSessionProfileUnderDebugger(projectPath: Path): Boolean? = sessionProfiles[projectPath.toAbsolutePath()]
+    /**
+     * Maps the absolute path of every running session profile project to `true` if it runs under the debugger.
+     */
+    val sessionProfileModes: StateFlow<Map<Path, Boolean>> = _sessionProfileModes.asStateFlow()
 
     private fun saveSessionProfileMode(projectPath: Path, isDebugMode: Boolean) {
-        sessionProfiles[projectPath.toAbsolutePath()] = isDebugMode
+        _sessionProfileModes.update { it + (projectPath.toAbsolutePath() to isDebugMode) }
     }
 
     private fun removeSessionProfileMode(projectPath: Path) {
-        sessionProfiles.remove(projectPath.toAbsolutePath())
+        _sessionProfileModes.update { it - projectPath.toAbsolutePath() }
     }
 
     private class Listener(private val project: Project) : ExecutionListener {

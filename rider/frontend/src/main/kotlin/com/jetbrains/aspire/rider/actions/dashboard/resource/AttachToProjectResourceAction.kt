@@ -3,11 +3,11 @@ package com.jetbrains.aspire.rider.actions.dashboard.resource
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.Project
 import com.jetbrains.aspire.actions.dashboard.resource.AspireResourceBaseAction
+import com.jetbrains.aspire.debugger.AspireResourceDebuggerApi
+import com.jetbrains.aspire.rider.sessions.SessionDebugModeMirror
 import com.jetbrains.aspire.worker.AspireResourceData
 import com.jetbrains.aspire.worker.ResourceState
 import com.jetbrains.aspire.worker.ResourceKind
-import com.jetbrains.aspire.rider.debugger.AttachDebuggerService
-import com.jetbrains.aspire.rider.sessions.SessionProfileModeService
 import com.jetbrains.aspire.worker.ResourceLaunchConfigurationType
 import com.jetbrains.aspire.worker.projectFilePath
 import kotlinx.coroutines.launch
@@ -16,7 +16,7 @@ internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
     override fun performAction(event: AnActionEvent, resourceData: AspireResourceData, project: Project) {
         val pid = resourceData.pid?.value ?: return
         event.coroutineScope.launch {
-            AttachDebuggerService.getInstance(project).attach(pid)
+            AspireResourceDebuggerApi.getInstance().attachDebugger(project, pid)
         }
     }
 
@@ -33,9 +33,9 @@ internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
             return
         }
 
-        val isUnderDebugger = SessionProfileModeService
+        val isUnderDebugger = SessionDebugModeMirror
             .getInstance(project)
-            .isSessionProfileUnderDebugger(projectPath)
+            .isUnderDebugger(projectPath)
 
         if (isUnderDebugger != false) {
             event.presentation.isEnabledAndVisible = false

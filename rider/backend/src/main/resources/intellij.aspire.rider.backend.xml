@@ -33,6 +33,8 @@
     </projectListeners>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceInterface="com.jetbrains.aspire.debugger.AspireResourceDebuggerApi"
+                            serviceImplementation="com.jetbrains.aspire.rider.debugger.AspireResourceDebuggerApiImpl"/>
         <postStartupActivity implementation="com.jetbrains.aspire.rider.run.AspireHostDetectionStartupActivity"/>
         <configurationType implementation="com.jetbrains.aspire.rider.run.AspireConfigurationType"/>
         <runConfigurationProducer

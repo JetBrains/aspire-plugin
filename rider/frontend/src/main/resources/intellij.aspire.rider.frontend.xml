@@ -4,7 +4,6 @@
         <module name="intellij.aspire.shared"/>
         <module name="intellij.aspire.core"/>
         <module name="intellij.aspire.core.frontend"/>
-        <module name="intellij.aspire.rider.backend"/>
         <module name="intellij.rider.icons"/>
     </dependencies>
 

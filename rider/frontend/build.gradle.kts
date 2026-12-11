@@ -20,5 +20,4 @@ dependencies {
     implementation(project(":shared"))
     implementation(project(":core"))
     implementation(project(":core.frontend"))
-    implementation(project(":rider.backend"))
 }
