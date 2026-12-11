@@ -10,11 +10,13 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/core" />
             <option value="$PROJECT_DIR$/core/frontend" />
-            <option value="$PROJECT_DIR$/database" />
-            <option value="$PROJECT_DIR$/diagram" />
-            <option value="$PROJECT_DIR$/docker" />
+            <option value="$PROJECT_DIR$/database/backend" />
+            <option value="$PROJECT_DIR$/database/frontend" />
+            <option value="$PROJECT_DIR$/diagram/backend" />
+            <option value="$PROJECT_DIR$/diagram/frontend" />
+            <option value="$PROJECT_DIR$/docker/backend" />
             <option value="$PROJECT_DIR$/protocol" />
-            <option value="$PROJECT_DIR$/rider" />
+            <option value="$PROJECT_DIR$/rider/backend" />
             <option value="$PROJECT_DIR$/rider/frontend" />
             <option value="$PROJECT_DIR$/services/backend" />
             <option value="$PROJECT_DIR$/services/frontend" />

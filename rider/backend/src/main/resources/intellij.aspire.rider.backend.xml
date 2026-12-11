@@ -1,0 +1,100 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.backend"/>
+        <module name="intellij.aspire.shared"/>
+        <module name="intellij.aspire.core"/>
+        <module name="intellij.rd.client"/>
+        <module name="intellij.execution.multilaunch.core"/>
+        <module name="intellij.rider.rdclient.dotnet"/>
+        <module name="intellij.rider.languages"/>
+        <module name="intellij.platform.debugger"/>
+        <module name="intellij.platform.debugger.impl"/>
+        <plugin id="com.intellij.modules.rider"/>
+    </dependencies>
+
+    <resource-bundle>messages.AspireRiderBundle</resource-bundle>
+
+    <extensionPoints>
+        <extensionPoint qualifiedName="com.jetbrains.aspire.dotnetSessionProcessLauncherExtension"
+                        interface="com.jetbrains.aspire.rider.processLaunchers.DotNetSessionProcessLauncherExtension"
+                        dynamic="true"/>
+        <extensionPoint qualifiedName="com.jetbrains.aspire.projectOrchestrationHandler"
+                        interface="com.jetbrains.aspire.rider.orchestration.AspireProjectOrchestrationHandler"
+                        dynamic="true"/>
+    </extensionPoints>
+
+    <projectListeners>
+        <listener class="com.jetbrains.aspire.rider.run.AspireExecutionListener"
+                  topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="com.jetbrains.aspire.rider.sessions.SessionProfileModeService$Listener"
+                  topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="com.jetbrains.aspire.rider.resources.RiderResourceListener"
+                  topic="com.jetbrains.aspire.worker.ResourceListener"/>
+    </projectListeners>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceInterface="com.jetbrains.aspire.debugger.AspireResourceDebuggerApi"
+                            serviceImplementation="com.jetbrains.aspire.rider.debugger.AspireResourceDebuggerApiImpl"/>
+        <postStartupActivity implementation="com.jetbrains.aspire.rider.run.AspireHostDetectionStartupActivity"/>
+        <configurationType implementation="com.jetbrains.aspire.rider.run.AspireConfigurationType"/>
+        <runConfigurationProducer
+                implementation="com.jetbrains.aspire.rider.run.host.AspireHostRunConfigurationProducer"/>
+        <rd.solutionExtListener endpoint="IDE Frontend"
+                                listener="com.jetbrains.aspire.rider.unitTests.AspireUnitTestProtocolListener"/>
+        <rd.solutionExtListener endpoint="IDE Frontend"
+                                listener="com.jetbrains.aspire.rider.resources.RiderResourceProtocolListener"/>
+        <stepsBeforeRunProvider implementation="com.jetbrains.aspire.rider.run.file.BuildAspireFileBeforeRunTaskProvider"/>
+        <uiDataRule implementation="com.jetbrains.aspire.rider.actions.dashboard.resource.AspireProjectResourceUiDataRule"/>
+        <uiDataRule implementation="com.jetbrains.aspire.rider.actions.dashboard.host.AspireAppHostUiDataRule"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.jetbrains.aspire">
+        <appHostDetectionExtension implementation="com.jetbrains.aspire.rider.run.RiderAppHostDetectionExtension"/>
+        <appHostRunConfigurationGenerator
+                implementation="com.jetbrains.aspire.rider.run.RiderAppHostRunConfigurationGeneratorExtension"/>
+
+        <startSessionRequestHandler
+                implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.DotNetStartSessionRequestHandler"/>
+        <startSessionRequestHandler
+                implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.ProjectWithExternalBuildStartSessionRequestHandler"/>
+        <startSessionRequestHandler
+                implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.AzureFunctionsStartSessionRequestHandler"/>
+
+        <appHostDebugger implementation="com.jetbrains.aspire.rider.debugger.DotNetAppHostDebuggerExtension"/>
+
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.wasmHost.WasmHostProjectSessionProcessLauncher"/>
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.dotnetProject.DotNetProjectSessionProcessLauncher"/>
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.executableLibrary.ExecutableLibrarySessionProcessLauncher"/>
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.fileBasedProject.FileBasedProjectSessionProcessLauncher"/>
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.azureFunctions.AzureFunctionsSessionProcessLauncher"/>
+        <dotnetSessionProcessLauncherExtension
+                implementation="com.jetbrains.aspire.rider.processLaunchers.externalBuild.ExternalBuildSessionProcessLauncher"/>
+
+        <projectOrchestrationHandler implementation="com.jetbrains.aspire.rider.orchestration.DotnetProjectOrchestrationHandler"/>
+        <projectOrchestrationHandler implementation="com.jetbrains.aspire.rider.orchestration.MauiProjectOrchestrationHandler"/>
+        <projectOrchestrationHandler implementation="com.jetbrains.aspire.rider.orchestration.AzureFunctionOrchestrationHandler"/>
+
+        <devCertificateProvider implementation="com.jetbrains.aspire.rider.devCertificate.DotNetDevCertificateProvider"/>
+    </extensions>
+
+    <actions>
+        <action id="Aspire.AddToSolution"
+                class="com.jetbrains.aspire.rider.actions.AddAspireToSolutionAction"
+                icon="RiderIcons.Templates.TemplateAspire">
+            <add-to-group group-id="SolutionViewAddGroup.SolutionSection" relative-to-action="NewRiderSolutionFolder"
+                          anchor="after"/>
+            <override-text place="GoToAction"/>
+        </action>
+        <action id="Aspire.AddToProject"
+                class="com.jetbrains.aspire.rider.actions.AddAspireToProjectAction"
+                icon="RiderIcons.Templates.TemplateAspire">
+            <override-text place="GoToAction"/>
+        </action>
+    </actions>
+
+</idea-plugin>

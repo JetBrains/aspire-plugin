@@ -1,0 +1,14 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.backend"/>
+        <module name="intellij.aspire.shared"/>
+        <plugin id="com.intellij.diagram"/>
+    </dependencies>
+
+    <resource-bundle>messages.AspireDiagramBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceInterface="com.jetbrains.aspire.diagram.AspireResourceGraphApi"
+                            serviceImplementation="com.jetbrains.aspire.diagram.graph.AspireResourceGraphApiImpl"/>
+    </extensions>
+</idea-plugin>

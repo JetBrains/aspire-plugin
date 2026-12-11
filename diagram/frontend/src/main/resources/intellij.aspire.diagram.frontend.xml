@@ -1,0 +1,19 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.frontend"/>
+        <module name="intellij.aspire.shared"/>
+        <module name="intellij.aspire.core.frontend"/>
+    </dependencies>
+
+    <resource-bundle>messages.AspireDiagramFrontendBundle</resource-bundle>
+
+    <actions>
+        <action id="Aspire.Host.ResourceGraph"
+                class="com.jetbrains.aspire.diagram.actions.ShowResourceGraphAction"
+                icon="AllIcons.FileTypes.Diagram">
+            <add-to-group group-id="Aspire.Host" anchor="last"/>
+            <add-to-group group-id="Aspire.Host.Tollbar" anchor="after" relative-to-action="Aspire.Host.Dashboard"/>
+            <override-text place="GoToAction"/>
+        </action>
+    </actions>
+</idea-plugin>

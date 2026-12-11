@@ -1,11 +1,22 @@
 package com.jetbrains.aspire.worker
 
+import com.jetbrains.aspire.sessions.SessionLaunchMode
 import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.ApiStatus
 
 @ApiStatus.Internal
 interface AspireResourceCommandExecutor {
-    suspend fun executeCommand(resourceId: AspireResourceId, commandName: String)
+    /**
+     * Executes the command [commandName] of the resource [resourceId].
+     *
+     * If [launchMode] is set and the resource is a project, the IDE uses this mode
+     * the next time the AppHost asks it to start the project (for example, after a restart command).
+     */
+    suspend fun executeCommand(
+        resourceId: AspireResourceId,
+        commandName: String,
+        launchMode: SessionLaunchMode? = null,
+    )
 }
 
 @ApiStatus.Internal

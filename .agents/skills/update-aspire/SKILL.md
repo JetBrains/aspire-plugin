@@ -18,7 +18,7 @@ The user must provide the target Aspire version in full semver form (e.g. `13.3.
    Edit `.github/workflows/build.yml`. Find the line `dotnet new install Aspire.ProjectTemplates@...` and replace the version with the target version.
 
 2. **Update NuGet package versions.**
-   Edit `rider/src/main/kotlin/com/jetbrains/aspire/rider/orchestration/NuGetPackages.kt`.
+   Edit `rider/backend/src/main/kotlin/com/jetbrains/aspire/rider/orchestration/NuGetPackages.kt`.
    For each package listed in the file, look up its latest version on nuget.org (use WebSearch or WebFetch to check `https://www.nuget.org/packages/{PACKAGE_NAME}`). Update the version constants accordingly. Note: some packages (e.g. `Aspire.Hosting.Maui`) may only have preview versions — use the latest available.
 
 3. **Fetch upstream proto file.**

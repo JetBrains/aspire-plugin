@@ -23,7 +23,7 @@ dependencies {
 }
 
 rdgen {
-    val riderModulePath = projectDir.resolve("../rider/src/main/kotlin/com/jetbrains/aspire/rider")
+    val riderModulePath = projectDir.resolve("../rider/backend/src/main/kotlin/com/jetbrains/aspire/rider")
     val pluginSourcePath = projectDir.resolve("../src")
 
     verbose = true

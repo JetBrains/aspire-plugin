@@ -1,0 +1,10 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.frontend"/>
+        <module name="intellij.aspire.shared"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.jetbrains.aspire">
+        <resourceIconProvider implementation="com.jetbrains.aspire.database.DatabaseAspireResourceIconProvider"/>
+    </extensions>
+</idea-plugin>
