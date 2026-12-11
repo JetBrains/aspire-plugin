@@ -5,9 +5,14 @@
         <module name="intellij.aspire.core"/>
         <module name="intellij.aspire.core.frontend"/>
         <module name="intellij.aspire.rider.backend"/>
+        <module name="intellij.rider.icons"/>
     </dependencies>
 
     <resource-bundle>messages.AspireRiderFrontendBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.jetbrains.aspire">
+        <resourceIconProvider implementation="com.jetbrains.aspire.rider.resources.DotNetAspireResourceIconProvider"/>
+    </extensions>
 
     <actions>
         <action id="Aspire.Resource.Attach"
