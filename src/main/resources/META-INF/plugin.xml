@@ -33,11 +33,8 @@
 <!--        <module name="intellij.aspire.opentelemetry"/>-->
     </content>
 
+    <!-- The platform accepts `dependencySupport` only in plugin.xml and throws for a content module descriptor -->
     <extensions defaultExtensionNs="com.intellij">
-        <notificationGroup id="Aspire" displayType="BALLOON"/>
-
-        <errorHandler implementation="com.intellij.diagnostic.JetBrainsMarketplaceErrorReportSubmitter"/>
-
         <dependencySupport kind="dotnet" coordinate="Aspire.Hosting" displayName="Aspire"/>
     </extensions>
 
