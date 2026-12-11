@@ -9,14 +9,12 @@ kotlin {
 
 dependencies {
     intellijPlatform {
-        rider(providers.gradleProperty("riderVersion")) {
-            useInstaller = false
+        intellijIdea(providers.gradleProperty("ideaVersion")) {
             useCache = true
         }
 
-        bundledPlugins("com.intellij.database", "rider.intellij.plugin.appender")
+        bundledModule("intellij.platform.frontend")
     }
 
     implementation(project(":shared"))
-    implementation(project(":core"))
 }

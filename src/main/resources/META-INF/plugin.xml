@@ -28,7 +28,8 @@
         <module name="intellij.aspire.services.backend"/>
         <module name="intellij.aspire.diagram"/>
         <module name="intellij.aspire.docker.backend"/>
-        <module name="intellij.aspire.database"/>
+        <module name="intellij.aspire.database.frontend"/>
+        <module name="intellij.aspire.database.backend"/>
 <!--        <module name="intellij.aspire.opentelemetry"/>-->
     </content>
 

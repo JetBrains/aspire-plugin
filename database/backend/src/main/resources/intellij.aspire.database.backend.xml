@@ -20,10 +20,6 @@
                 implementation="com.jetbrains.aspire.database.mysql.DummyMySqlConverter"/>
     </extensions>
 
-    <extensions defaultExtensionNs="com.jetbrains.aspire">
-        <resourceIconProvider implementation="com.jetbrains.aspire.database.DatabaseAspireResourceIconProvider"/>
-    </extensions>
-
     <projectListeners>
         <listener class="com.jetbrains.aspire.database.DatabaseResourceListener"
                   topic="com.jetbrains.aspire.worker.ResourceListener"/>
