@@ -13,7 +13,7 @@ dependencies {
             useCache = true
         }
 
-        bundledPlugins("com.intellij.diagram")
+        bundledModule("intellij.platform.frontend")
     }
 
     implementation(project(":shared"))

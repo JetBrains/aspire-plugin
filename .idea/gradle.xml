@@ -12,7 +12,8 @@
             <option value="$PROJECT_DIR$/core/frontend" />
             <option value="$PROJECT_DIR$/database/backend" />
             <option value="$PROJECT_DIR$/database/frontend" />
-            <option value="$PROJECT_DIR$/diagram" />
+            <option value="$PROJECT_DIR$/diagram/backend" />
+            <option value="$PROJECT_DIR$/diagram/frontend" />
             <option value="$PROJECT_DIR$/docker/backend" />
             <option value="$PROJECT_DIR$/protocol" />
             <option value="$PROJECT_DIR$/rider/backend" />

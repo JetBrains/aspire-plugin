@@ -1,11 +1,11 @@
 <idea-plugin>
     <dependencies>
+        <module name="intellij.platform.frontend"/>
         <module name="intellij.aspire.shared"/>
         <module name="intellij.aspire.core.frontend"/>
-        <plugin id="com.intellij.diagram"/>
     </dependencies>
 
-    <resource-bundle>messages.AspireDiagramBundle</resource-bundle>
+    <resource-bundle>messages.AspireDiagramFrontendBundle</resource-bundle>
 
     <actions>
         <action id="Aspire.Host.ResourceGraph"

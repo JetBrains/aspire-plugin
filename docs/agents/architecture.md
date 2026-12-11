@@ -12,7 +12,8 @@
 | `services.backend` | Backend side of the Services View | `shared` + `core` |
 | `rider.backend` | Rider-specific: orchestration, debugging, launch cfg       | `shared` + `core` |
 | `rider.frontend` | Rider-specific dashboard actions (attach debugger, secrets in Solution Explorer) and icons for .NET resources | `shared` + `core` + `core.frontend` |
-| `diagram`  | Architecture visualization (bundled Diagram plugin dependency)   | `shared` + `core.frontend` (action groups) |
+| `diagram.frontend` | The action that shows the resource graph                | `shared` + `core.frontend` (action groups) |
+| `diagram.backend` | Resource graph built with the bundled Diagram plugin, which is available only on the backend | `shared` + Diagram plugin |
 | `docker.backend` | Docker container integration (connection string ports)    | `core` + Docker plugin |
 | `database.frontend` | Icons for database and messaging resources           | `shared` |
 | `database.backend` | Database connection support (data sources for database resources) | `shared` + `core` + Database plugin |

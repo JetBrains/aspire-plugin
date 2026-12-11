@@ -4,17 +4,17 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.jetbrains.aspire.actions.ASPIRE_APP_HOST_DATA
-import com.jetbrains.aspire.diagram.graph.ResourceGraphService
+import com.jetbrains.aspire.diagram.AspireResourceGraphApi
 import com.jetbrains.aspire.worker.AspireAppHostStatus
 import kotlinx.coroutines.launch
 
-class ShowResourceGraphAction : AnAction() {
+internal class ShowResourceGraphAction : AnAction() {
     override fun actionPerformed(event: AnActionEvent) {
         val project = event.project ?: return
         val appHostData = event.getData(ASPIRE_APP_HOST_DATA) ?: return
 
         event.coroutineScope.launch {
-            ResourceGraphService.getInstance(project).showResourceGraph(appHostData.id)
+            AspireResourceGraphApi.getInstance().showResourceGraph(project, appHostData.id)
         }
     }
 
