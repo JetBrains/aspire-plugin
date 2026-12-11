@@ -13,7 +13,7 @@
 | `rider`    | Rider-specific: orchestration, debugging, launch cfg             | `shared` + `core` |
 | `rider.frontend` | Rider-specific dashboard actions (attach debugger, secrets in Solution Explorer) | `shared` + `core` + `core.frontend` + `rider` |
 | `diagram`  | Architecture visualization (bundled Diagram plugin dependency)   | `shared` + `core.frontend` (action groups) |
-| `docker`   | Docker container integration                                     | `core`     |
+| `docker.backend` | Docker container integration (connection string ports)    | `core` + Docker plugin |
 | `database` | Database connection support                                      | `core`     |
 | `opentelemetry` | OpenTelemetry integration scaffolding (no services yet)      | `shared` + `core` + OpenTelemetry plugin |
 

@@ -13,6 +13,7 @@ dependencies {
             useCache = true
         }
 
+        bundledModule("intellij.platform.backend")
         bundledPlugins("Docker")
         bundledModule("intellij.platform.remoteServers")
     }

@@ -48,7 +48,7 @@ dependencies {
         pluginModule(implementation(project(":services.frontend")))
         pluginModule(implementation(project(":services.backend")))
         pluginModule(implementation(project(":diagram")))
-        pluginModule(implementation(project(":docker")))
+        pluginModule(implementation(project(":docker.backend")))
         pluginModule(implementation(project(":database")))
 //        pluginModule(implementation(project(":opentelemetry")))
         pluginModule(implementation(project(":rider")))
