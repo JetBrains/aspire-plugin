@@ -61,6 +61,8 @@
         <postStartupActivity implementation="com.jetbrains.aspire.run.config.AspireConfigJsonStartupActivity"/>
         <projectService serviceInterface="com.jetbrains.aspire.cli.AspireCliCommandService"
                         serviceImplementation="com.jetbrains.aspire.cli.AspireCliCommandServiceImpl"/>
+        <projectService serviceInterface="com.jetbrains.aspire.cli.AspireCliUpdateChecker"
+                        serviceImplementation="com.jetbrains.aspire.cli.AspireCliUpdateCheckerImpl"/>
         <projectService serviceInterface="com.jetbrains.aspire.secrets.AspireSecretsService"
                         serviceImplementation="com.jetbrains.aspire.secrets.AspireSecretsServiceImpl"/>
         <nonProjectFileWritingAccessExtension

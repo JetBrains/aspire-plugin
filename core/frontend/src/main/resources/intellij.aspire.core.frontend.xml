@@ -2,7 +2,6 @@
     <dependencies>
         <module name="intellij.platform.frontend"/>
         <module name="intellij.aspire.shared"/>
-        <module name="intellij.aspire.core"/>
         <plugin id="org.jetbrains.plugins.terminal"/>
         <module name="intellij.terminal.frontend"/>
     </dependencies>

@@ -27,9 +27,3 @@ class SessionLaunchPreferenceService {
         preferences[projectPath.toAbsolutePath()] = mode
     }
 }
-
-@ApiStatus.Internal
-enum class SessionLaunchMode {
-    RUN,
-    DEBUG
-}

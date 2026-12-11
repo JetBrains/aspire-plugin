@@ -7,8 +7,6 @@ import com.intellij.execution.ExecutionException
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
 import com.intellij.notification.NotificationType
-import com.intellij.openapi.components.Service
-import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
@@ -31,27 +29,23 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.jetbrains.annotations.ApiStatus
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Checks whether the Aspire CLI is outdated and warns the user if a newer version is available.
- *
  * Checks are scheduled with [scheduleCheck] and run asynchronously one at a time;
  * a burst of requests is collapsed into a single check.
  * Unless the cache is bypassed (an explicit user request), checks are skipped
  * when [AspireSettings.checkAspireCliUpdates] is disabled.
  */
-@Service(Service.Level.PROJECT)
-@ApiStatus.Internal
-class AspireCliUpdateChecker(private val project: Project, cs: CoroutineScope) {
+internal class AspireCliUpdateCheckerImpl(
+    private val project: Project,
+    cs: CoroutineScope,
+) : AspireCliUpdateChecker {
     companion object {
-        fun getInstance(project: Project): AspireCliUpdateChecker = project.service()
-
-        private val LOG = logger<AspireCliUpdateChecker>()
+        private val LOG = logger<AspireCliUpdateCheckerImpl>()
         private val JSON = Json { ignoreUnknownKeys = true }
         private const val MAX_CAPTURE_BYTES = 1024 * 1024
         private val DEBOUNCE_DELAY = 500.milliseconds
@@ -81,12 +75,7 @@ class AspireCliUpdateChecker(private val project: Project, cs: CoroutineScope) {
         }
     }
 
-    /**
-     * Schedules an asynchronous check of the Aspire CLI version.
-     * Set [bypassCache] to check the CLI again even if it has already been checked
-     * or update checks are disabled in the settings.
-     */
-    fun scheduleCheck(bypassCache: Boolean = false) {
+    override fun scheduleCheck(bypassCache: Boolean) {
         if (bypassCache) bypassCacheRequested.set(true)
         checkRequests.trySend(Unit)
     }
