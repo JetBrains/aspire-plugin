@@ -1,211 +1,178 @@
 package com.jetbrains.aspire.unit.services
 
 import com.jetbrains.aspire.services.childResources
-import com.jetbrains.aspire.worker.AspireResourceModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
+import com.jetbrains.aspire.services.visibleChildResources
+import com.jetbrains.aspire.worker.ResourceState
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class ResourceTreeTest {
     @Test
-    fun `child is placed under its parent`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parent, child))
-        var topLevel = emptyList<AspireResourceModel>()
-        var underParent = emptyList<AspireResourceModel>()
+    fun `child is placed under its parent`() {
+        val parent = testAspireResourceData("parent")
+        val child = testAspireResourceData("child", parentName = "parent")
+        val resources = listOf(parent, child)
 
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        backgroundScope.launch { resources.childResources("parent").collect { underParent = it } }
-        runCurrent()
+        val topLevel = resources.childResources(null)
+        val underParent = resources.childResources("parent")
 
         assertEquals(listOf(parent), topLevel)
         assertEquals(listOf(child), underParent)
     }
 
     @Test
-    fun `child whose parent is unknown is placed at the top level`() = runTest {
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(child))
-        var topLevel = emptyList<AspireResourceModel>()
+    fun `child whose parent is unknown is placed at the top level`() {
+        val child = testAspireResourceData("child", parentName = "parent")
+        val resources = listOf(child)
 
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        runCurrent()
+        val topLevel = resources.childResources(null)
 
         assertEquals(listOf(child), topLevel)
     }
 
     @Test
-    fun `child moves under its parent when the parent arrives`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(child))
-        var topLevel = emptyList<AspireResourceModel>()
-        var underParent = emptyList<AspireResourceModel>()
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        backgroundScope.launch { resources.childResources("parent").collect { underParent = it } }
-        runCurrent()
+    fun `multiple children are placed under their parent`() {
+        val parent = testAspireResourceData("parent")
+        val firstChild = testAspireResourceData("child-1", parentName = "parent")
+        val secondChild = testAspireResourceData("child-2", parentName = "parent")
+        val resources = listOf(firstChild, secondChild, parent)
 
-        resources.value = listOf(child, parent)
-        runCurrent()
-
-        assertEquals(listOf(parent), topLevel)
-        assertEquals(listOf(child), underParent)
-    }
-
-    @Test
-    fun `removing a parent moves its children to the top level`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parent, child))
-        var topLevel = emptyList<AspireResourceModel>()
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        runCurrent()
-
-        resources.value = listOf(child)
-        runCurrent()
-
-        assertEquals(listOf(child), topLevel)
-    }
-
-    @Test
-    fun `multiple children move under their parent when it arrives`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val firstChild = TestAspireResourceModel("child-1", parentName = "parent")
-        val secondChild = TestAspireResourceModel("child-2", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(firstChild, secondChild))
-        var topLevel = emptyList<AspireResourceModel>()
-        var underParent = emptyList<AspireResourceModel>()
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        backgroundScope.launch { resources.childResources("parent").collect { underParent = it } }
-        runCurrent()
-
-        resources.value = listOf(firstChild, secondChild, parent)
-        runCurrent()
+        val topLevel = resources.childResources(null)
+        val underParent = resources.childResources("parent")
 
         assertEquals(listOf(parent), topLevel)
         assertEquals(listOf(firstChild, secondChild), underParent)
     }
 
     @Test
-    fun `recreated parent takes its children back`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val recreatedParent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parent, child))
-        var topLevel = emptyList<AspireResourceModel>()
-        var underParent = emptyList<AspireResourceModel>()
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        backgroundScope.launch { resources.childResources("parent").collect { underParent = it } }
-        runCurrent()
-        resources.value = listOf(child)
-        runCurrent()
+    fun `parents with identical display names keep separate children`() {
+        val firstParent = testAspireResourceData("parent-1", displayName = "Parent")
+        val secondParent = testAspireResourceData("parent-2", displayName = "Parent")
+        val firstChild = testAspireResourceData("child-1", displayName = "Child", parentName = "parent-1")
+        val secondChild = testAspireResourceData("child-2", displayName = "Child", parentName = "parent-2")
+        val resources = listOf(firstParent, secondParent, firstChild, secondChild)
 
-        resources.value = listOf(child, recreatedParent)
-        runCurrent()
-
-        assertEquals(listOf(recreatedParent), topLevel)
-        assertEquals(listOf(child), underParent)
-    }
-
-    @Test
-    fun `removing a child after the parent display name changed removes it from the parent`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parent, child))
-        var underParent = emptyList<AspireResourceModel>()
-        backgroundScope.launch { resources.childResources("parent").collect { underParent = it } }
-        runCurrent()
-        parent.data.value = parent.data.value.copy(displayName = "Updated Parent")
-        runCurrent()
-
-        resources.value = listOf(parent)
-        runCurrent()
-
-        assertEquals(emptyList(), underParent)
-    }
-
-    @Test
-    fun `parents with identical display names keep separate children`() = runTest {
-        val firstParent = TestAspireResourceModel("parent-1", displayName = "Parent")
-        val secondParent = TestAspireResourceModel("parent-2", displayName = "Parent")
-        val firstChild = TestAspireResourceModel("child-1", displayName = "Child", parentName = "parent-1")
-        val secondChild = TestAspireResourceModel("child-2", displayName = "Child", parentName = "parent-2")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(
-            listOf(firstParent, secondParent, firstChild, secondChild)
-        )
-        var underFirstParent = emptyList<AspireResourceModel>()
-        var underSecondParent = emptyList<AspireResourceModel>()
-
-        backgroundScope.launch { resources.childResources("parent-1").collect { underFirstParent = it } }
-        backgroundScope.launch { resources.childResources("parent-2").collect { underSecondParent = it } }
-        runCurrent()
+        val underFirstParent = resources.childResources("parent-1")
+        val underSecondParent = resources.childResources("parent-2")
 
         assertEquals(listOf(firstChild), underFirstParent)
         assertEquals(listOf(secondChild), underSecondParent)
     }
 
     @Test
-    fun `resource whose display name matches the parent name is not treated as the parent`() = runTest {
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val unrelatedResource = TestAspireResourceModel("unrelated", displayName = "parent")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(child, unrelatedResource))
-        var topLevel = emptyList<AspireResourceModel>()
-        var underUnrelatedResource = emptyList<AspireResourceModel>()
+    fun `resource whose display name matches the parent name is not treated as the parent`() {
+        val child = testAspireResourceData("child", parentName = "parent")
+        val unrelatedResource = testAspireResourceData("unrelated", displayName = "parent")
+        val resources = listOf(child, unrelatedResource)
 
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        backgroundScope.launch { resources.childResources("unrelated").collect { underUnrelatedResource = it } }
-        runCurrent()
+        val topLevel = resources.childResources(null)
+        val underUnrelatedResource = resources.childResources("unrelated")
 
         assertEquals(listOf(child, unrelatedResource), topLevel)
         assertEquals(emptyList(), underUnrelatedResource)
     }
 
     @Test
-    fun `adding a resource at another level does not re-emit children`() = runTest {
-        val parent = TestAspireResourceModel("parent")
-        val child = TestAspireResourceModel("child", parentName = "parent")
-        val unrelatedResource = TestAspireResourceModel("unrelated")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(parent, child))
-        var emissions = 0
-        backgroundScope.launch { resources.childResources("parent").collect { emissions++ } }
-        runCurrent()
+    fun `resources in a parent cycle are not placed at the top level`() {
+        val first = testAspireResourceData("first", parentName = "second")
+        val second = testAspireResourceData("second", parentName = "first")
+        val unrelatedResource = testAspireResourceData("unrelated")
+        val resources = listOf(first, second, unrelatedResource)
 
-        resources.value = listOf(parent, child, unrelatedResource)
-        runCurrent()
-
-        assertEquals(1, emissions)
-    }
-
-    @Test
-    fun `resources in a parent cycle are not placed at the top level`() = runTest {
-        val first = TestAspireResourceModel("first", parentName = "second")
-        val second = TestAspireResourceModel("second", parentName = "first")
-        val unrelatedResource = TestAspireResourceModel("unrelated")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(first, second, unrelatedResource))
-        var topLevel = emptyList<AspireResourceModel>()
-
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        runCurrent()
+        val topLevel = resources.childResources(null)
 
         assertEquals(listOf(unrelatedResource), topLevel)
     }
 
     @Test
-    fun `resource that is its own parent is not placed at the top level`() = runTest {
-        val selfParent = TestAspireResourceModel("self", parentName = "self")
-        val unrelatedResource = TestAspireResourceModel("unrelated")
-        val resources = MutableStateFlow<List<AspireResourceModel>>(listOf(selfParent, unrelatedResource))
-        var topLevel = emptyList<AspireResourceModel>()
+    fun `resource that is its own parent is not placed at the top level`() {
+        val selfParent = testAspireResourceData("self", parentName = "self")
+        val unrelatedResource = testAspireResourceData("unrelated")
+        val resources = listOf(selfParent, unrelatedResource)
 
-        backgroundScope.launch { resources.childResources(null).collect { topLevel = it } }
-        runCurrent()
+        val topLevel = resources.childResources(null)
 
         assertEquals(listOf(unrelatedResource), topLevel)
+    }
+
+    @Test
+    fun `hidden resources are not visible`() {
+        val visible = testAspireResourceData("visible")
+        val hidden = testAspireResourceData("hidden", isHidden = true)
+        val hiddenState = testAspireResourceData("hidden-state", state = ResourceState.Hidden)
+        val resources = listOf(visible, hidden, hiddenState)
+
+        val topLevel = resources.visibleChildResources(null, false)
+
+        assertEquals(listOf(visible), topLevel)
+    }
+
+    @Test
+    fun `hidden resources are visible when hidden resources are shown`() {
+        val visible = testAspireResourceData("visible")
+        val hidden = testAspireResourceData("hidden", isHidden = true)
+        val hiddenState = testAspireResourceData("hidden-state", state = ResourceState.Hidden)
+        val resources = listOf(visible, hidden, hiddenState)
+
+        val topLevel = resources.visibleChildResources(null, true)
+
+        assertEquals(listOf(visible, hidden, hiddenState), topLevel)
+    }
+
+    @Test
+    fun `visible children of a hidden parent take its place`() {
+        val parent = testAspireResourceData("parent", isHidden = true)
+        val child = testAspireResourceData("child", parentName = "parent")
+        val resources = listOf(parent, child)
+
+        val topLevel = resources.visibleChildResources(null, false)
+
+        assertEquals(listOf(child), topLevel)
+    }
+
+    @Test
+    fun `children of a hidden parent stay under it when hidden resources are shown`() {
+        val parent = testAspireResourceData("parent", isHidden = true)
+        val child = testAspireResourceData("child", parentName = "parent")
+        val resources = listOf(parent, child)
+
+        val topLevel = resources.visibleChildResources(null, true)
+
+        assertEquals(listOf(parent), topLevel)
+    }
+
+    @Test
+    fun `visible descendants pass through multiple hidden ancestors`() {
+        val grandparent = testAspireResourceData("grandparent", isHidden = true)
+        val parent = testAspireResourceData("parent", state = ResourceState.Hidden, parentName = "grandparent")
+        val child = testAspireResourceData("child", parentName = "parent")
+        val resources = listOf(grandparent, parent, child)
+
+        val topLevel = resources.visibleChildResources(null, false)
+
+        assertEquals(listOf(child), topLevel)
+    }
+
+    @Test
+    fun `visible descendants of a hidden child are displayed under its visible parent`() {
+        val parent = testAspireResourceData("parent")
+        val hiddenChild = testAspireResourceData("child", isHidden = true, parentName = "parent")
+        val grandchild = testAspireResourceData("grandchild", parentName = "child")
+        val resources = listOf(parent, hiddenChild, grandchild)
+
+        val underParent = resources.visibleChildResources("parent", false)
+
+        assertEquals(listOf(grandchild), underParent)
+    }
+
+    @Test
+    fun `visible children of a hidden resource with an unknown parent are displayed at the top level`() {
+        val hiddenOrphan = testAspireResourceData("orphan", isHidden = true, parentName = "missing")
+        val child = testAspireResourceData("child", parentName = "orphan")
+        val resources = listOf(hiddenOrphan, child)
+
+        val topLevel = resources.visibleChildResources(null, false)
+
+        assertEquals(listOf(child), topLevel)
     }
 }

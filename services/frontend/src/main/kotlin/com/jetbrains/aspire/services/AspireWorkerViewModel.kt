@@ -10,7 +10,7 @@ import com.intellij.openapi.diagnostic.trace
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.intellij.platform.util.coroutines.childScope
-import com.jetbrains.aspire.worker.AspireServicesModelProvider
+import com.jetbrains.aspire.worker.AspireAppHostData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.*
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 internal class AspireWorkerViewModel(
     private val project: Project,
     parentCs: CoroutineScope,
-    servicesModelProvider: AspireServicesModelProvider,
+    private val api: AspireServicesApi,
 ) : ServiceViewProvidingContributor<AspireAppHostViewModel, AspireWorkerViewModel>, Disposable {
     companion object {
         private val LOG = logger<AspireWorkerViewModel>()
@@ -27,34 +27,16 @@ internal class AspireWorkerViewModel(
 
     private val cs: CoroutineScope = parentCs.childScope("Aspire Worker VM")
 
-    private val appHostViewModels: StateFlow<List<AspireAppHostViewModel>> =
-        servicesModelProvider.appHosts
-            .runningFold(emptyList<AspireAppHostViewModel>()) { currentViewModels, newAppHosts ->
-                val currentIds = currentViewModels.associateBy { it.id }
-                val newIds = newAppHosts.map { it.id }.toSet()
-
-                buildList {
-                    for (viewModel in currentViewModels) {
-                        if (viewModel.id in newIds) {
-                            LOG.trace { "AppHost ViewModel for ${viewModel.id.value} already exists" }
-                            add(viewModel)
-                        }
-                    }
-
-                    for (newAppHost in newAppHosts) {
-                        if (newAppHost.id !in currentIds) {
-                            LOG.trace { "Creating new AppHost ViewModel for ${newAppHost.id.value}" }
-                            val appHostVM = AspireAppHostViewModel(project, cs, newAppHost)
-                            if (Disposer.tryRegister(this@AspireWorkerViewModel, appHostVM)) {
-                                add(appHostVM)
-                            }
-                        }
-                    }
-                }.sortedBy { it.displayName }
-            }
-            .stateIn(cs, SharingStarted.Eagerly, emptyList())
-
     private val descriptor by lazy { AspireWorkerServiceViewDescriptor() }
+
+    private val allAppHosts: StateFlow<List<AspireAppHostData>> =
+        flow {
+            val appHosts = api.getAppHosts(project)
+            emitAll(appHosts)
+        }.stateIn(cs, SharingStarted.Eagerly, emptyList())
+
+    private val appHostViewModels: StateFlow<List<AspireAppHostViewModel>> =
+        allAppHosts.appHostViewModels(project, cs, this, api)
 
     init {
         cs.launch {
