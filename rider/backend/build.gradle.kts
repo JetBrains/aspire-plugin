@@ -14,6 +14,7 @@ dependencies {
             useInstaller = false
             useCache = true
         }
+        bundledModule("intellij.platform.backend")
         bundledModule("intellij.rd.client.base")
         bundledModule("intellij.rd.client")
         bundledModule("intellij.execution.multilaunch.core")

@@ -52,7 +52,7 @@ dependencies {
         pluginModule(implementation(project(":database.frontend")))
         pluginModule(implementation(project(":database.backend")))
 //        pluginModule(implementation(project(":opentelemetry")))
-        pluginModule(implementation(project(":rider")))
+        pluginModule(implementation(project(":rider.backend")))
         pluginModule(implementation(project(":rider.frontend")))
 
         testFramework(TestFrameworkType.Bundled)

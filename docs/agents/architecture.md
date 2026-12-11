@@ -10,8 +10,8 @@
 | `core.frontend` | Settings UI, help, and dashboard actions shared by Services and Rider | `shared` |
 | `services.frontend` | Aspire Services View UI and view models                 | `shared` + `core.frontend` + Services View plugin |
 | `services.backend` | Backend side of the Services View | `shared` + `core` |
-| `rider`    | Rider-specific: orchestration, debugging, launch cfg             | `shared` + `core` |
-| `rider.frontend` | Rider-specific dashboard actions (attach debugger, secrets in Solution Explorer) | `shared` + `core` + `core.frontend` + `rider` |
+| `rider.backend` | Rider-specific: orchestration, debugging, launch cfg       | `shared` + `core` |
+| `rider.frontend` | Rider-specific dashboard actions (attach debugger, secrets in Solution Explorer) | `shared` + `core` + `core.frontend` + `rider.backend` |
 | `diagram`  | Architecture visualization (bundled Diagram plugin dependency)   | `shared` + `core.frontend` (action groups) |
 | `docker.backend` | Docker container integration (connection string ports)    | `core` + Docker plugin |
 | `database.frontend` | Icons for database and messaging resources           | `shared` |

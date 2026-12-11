@@ -34,11 +34,12 @@ plugins {
 
 rootProject.name = "intellij.aspire"
 
-include(":protocol", ":shared", ":core", ":core.frontend", ":services.frontend", ":services.backend", ":diagram", ":docker.backend", ":database.frontend", ":database.backend",/* ":opentelemetry",*/ ":rider", ":rider.frontend")
+include(":protocol", ":shared", ":core", ":core.frontend", ":services.frontend", ":services.backend", ":diagram", ":docker.backend", ":database.frontend", ":database.backend",/* ":opentelemetry",*/ ":rider.backend", ":rider.frontend")
 
 project(":core.frontend").projectDir = file("core/frontend")
 project(":services.frontend").projectDir = file("services/frontend")
 project(":services.backend").projectDir = file("services/backend")
+project(":rider.backend").projectDir = file("rider/backend")
 project(":rider.frontend").projectDir = file("rider/frontend")
 project(":docker.backend").projectDir = file("docker/backend")
 project(":database.frontend").projectDir = file("database/frontend")

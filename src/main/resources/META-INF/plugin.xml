@@ -22,7 +22,7 @@
         <module name="intellij.aspire.shared" loading="required"/>
         <module name="intellij.aspire.core" loading="required"/>
         <module name="intellij.aspire.core.frontend"/>
-        <module name="intellij.aspire.rider" loading="required"/>
+        <module name="intellij.aspire.rider.backend"/>
         <module name="intellij.aspire.rider.frontend"/>
         <module name="intellij.aspire.services.frontend"/>
         <module name="intellij.aspire.services.backend"/>
