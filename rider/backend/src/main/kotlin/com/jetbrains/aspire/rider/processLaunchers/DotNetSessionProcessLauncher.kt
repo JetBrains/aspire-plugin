@@ -92,8 +92,7 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
         val executableWithOTLPEndpoint = modifyDotNetExecutableToUseCustomOTLPEndpoint(executableWithDetectedType)
         val (modifiedExecutable, callback) = modifyDotNetExecutable(
             executableWithOTLPEndpoint,
-            launchConfiguration.projectPath,
-            launchConfiguration.launchProfile,
+            launchConfiguration,
             sessionProcessLifetime,
             project
         )
@@ -252,8 +251,7 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
 
     protected open suspend fun modifyDotNetExecutable(
         executable: DotNetExecutable,
-        sessionProjectPath: Path,
-        launchProfile: String?,
+        launchConfiguration: SessionProcessLaunchConfiguration,
         lifetime: Lifetime,
         project: Project
     ): Pair<DotNetExecutable, ProgramRunner.Callback?> {

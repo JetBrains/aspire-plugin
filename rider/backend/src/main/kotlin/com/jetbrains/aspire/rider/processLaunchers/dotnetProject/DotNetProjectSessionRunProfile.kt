@@ -20,7 +20,7 @@ internal class DotNetProjectSessionRunProfile(
     aspireHostProjectPath: Path?
 ) : DotNetSessionProfile(sessionId, projectPath, dotnetExecutable, aspireHostProjectPath, false) {
 
-    @Suppress("UnstableApiUsage")
+    @Suppress("JetBrainsInternalApiUsage")
     override fun getState(
         executor: Executor,
         environment: ExecutionEnvironment

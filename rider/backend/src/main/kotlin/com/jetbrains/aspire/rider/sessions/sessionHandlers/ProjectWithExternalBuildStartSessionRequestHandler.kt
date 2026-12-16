@@ -4,7 +4,7 @@ import com.intellij.openapi.project.Project
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionProcessLauncherExtension
 import com.jetbrains.aspire.rider.processLaunchers.ExternalBuildSettings
 import com.jetbrains.aspire.rider.processLaunchers.SessionProcessLaunchConfiguration
-import com.jetbrains.aspire.rider.processLaunchers.externalBuild.ExternalBuildSessionProcessLauncher
+import com.jetbrains.aspire.rider.processLaunchers.dotnetProject.DotNetProjectSessionProcessLauncher
 import com.jetbrains.aspire.sessions.ExternalBuildSessionLaunchConfiguration
 import com.jetbrains.aspire.sessions.StartSessionRequest
 import java.nio.file.Path
@@ -13,7 +13,8 @@ import java.nio.file.Path
  *  Handles Aspire session requests with the `project-with-external-build.v1` launch configuration.
  *
  *  The AppHost has already built the projects, so they aren't built again.
- *  Every project is launched with [ExternalBuildSessionProcessLauncher].
+ *  Every project is launched with [DotNetProjectSessionProcessLauncher], which runs the output of the AppHost build.
+ *  Other launchers aren't used because they don't support externally built projects.
  */
 internal class ProjectWithExternalBuildStartSessionRequestHandler : AbstractDotNetStartSessionRequestHandler() {
     override val sessionType: String = "project-with-external-build.v1"
@@ -44,5 +45,5 @@ internal class ProjectWithExternalBuildStartSessionRequestHandler : AbstractDotN
     }
 
     override suspend fun findLauncher(projectPath: Path, project: Project): DotNetSessionProcessLauncherExtension =
-        DotNetSessionProcessLauncherExtension.getLauncher(ExternalBuildSessionProcessLauncher::class.java)
+        DotNetSessionProcessLauncherExtension.getLauncher(DotNetProjectSessionProcessLauncher::class.java)
 }

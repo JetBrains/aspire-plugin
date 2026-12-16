@@ -74,8 +74,6 @@
                 implementation="com.jetbrains.aspire.rider.processLaunchers.fileBasedProject.FileBasedProjectSessionProcessLauncher"/>
         <dotnetSessionProcessLauncherExtension
                 implementation="com.jetbrains.aspire.rider.processLaunchers.azureFunctions.AzureFunctionsSessionProcessLauncher"/>
-        <dotnetSessionProcessLauncherExtension
-                implementation="com.jetbrains.aspire.rider.processLaunchers.externalBuild.ExternalBuildSessionProcessLauncher"/>
 
         <projectOrchestrationHandler implementation="com.jetbrains.aspire.rider.orchestration.DotnetProjectOrchestrationHandler"/>
         <projectOrchestrationHandler implementation="com.jetbrains.aspire.rider.orchestration.MauiProjectOrchestrationHandler"/>
