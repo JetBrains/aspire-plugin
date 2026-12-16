@@ -15,9 +15,9 @@ import org.jetbrains.annotations.ApiStatus
  * Provides the Aspire Services View with the state of the AppHosts and their resources.
  *
  * The frontend calls this API, and the backend implements it.
- * Its shape follows the RPC rules (suspend functions, serializable parameters and results, flows),
- * so it can become an `@Rpc` interface without changes to the callers.
- * Until then, it is an application service that the frontend calls directly.
+ * The API obeys the RPC rules: it has suspend functions, serializable results, and flows.
+ * One difference is the [Project] parameter. An `@Rpc` interface uses a `ProjectId` in its place.
+ * Until this change, the API is an application service, and the frontend calls it directly.
  */
 @ApiStatus.Internal
 interface AspireServicesApi {

@@ -28,6 +28,15 @@ import kotlin.io.path.nameWithoutExtension
 class AspireWorker(private val project: Project, private val cs: CoroutineScope) : Disposable {
     companion object {
         fun getInstance(project: Project): AspireWorker = project.service()
+
+        /**
+         * Returns a flow with the worker of the [project]. This function does not create the worker.
+         * The plugin creates the worker when it detects or starts the first AppHost.
+         * Before this, the value of the flow is `null`.
+         */
+        fun getCreatedInstance(project: Project): StateFlow<AspireWorker?> =
+            project.service<CreatedInstance>().worker.asStateFlow()
+
         private val LOG = logger<AspireWorker>()
 
         private fun generateRandomAppHostId(): AspireAppHostId {
@@ -55,6 +64,10 @@ class AspireWorker(private val project: Project, private val cs: CoroutineScope)
 
     private val _appHosts: MutableStateFlow<List<AspireAppHost>> = MutableStateFlow(emptyList())
     val appHosts: StateFlow<List<AspireAppHost>> = _appHosts.asStateFlow()
+
+    init {
+        project.service<CreatedInstance>().worker.value = this
+    }
 
     private fun addAppHost(name: String, appHostPath: Path) {
         LOG.trace { "Adding a new Aspire AppHost ${appHostPath.absolutePathString()}" }
@@ -100,6 +113,15 @@ class AspireWorker(private val project: Project, private val cs: CoroutineScope)
     }
 
     override fun dispose() {
+    }
+
+    /**
+     * Holds the worker after the plugin creates it.
+     * This is a separate service. An observer of this service does not create the worker.
+     */
+    @Service(Service.Level.PROJECT)
+    internal class CreatedInstance {
+        val worker = MutableStateFlow<AspireWorker?>(null)
     }
 
     private class DetectionListener(private val project: Project) : AppHostDetectionListener {

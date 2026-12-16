@@ -8,6 +8,12 @@
 
     <resource-bundle>messages.AspireRiderFrontendBundle</resource-bundle>
 
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity
+                implementation="com.jetbrains.aspire.rider.actions.dashboard.AspireProjectActionDataMirror$StartupActivity"/>
+        <uiDataRule implementation="com.jetbrains.aspire.rider.actions.dashboard.AspireProjectActionUiDataRule"/>
+    </extensions>
+
     <extensions defaultExtensionNs="com.jetbrains.aspire">
         <resourceIconProvider implementation="com.jetbrains.aspire.rider.resources.DotNetAspireResourceIconProvider"/>
     </extensions>

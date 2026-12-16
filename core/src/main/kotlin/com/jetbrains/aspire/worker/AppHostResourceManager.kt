@@ -23,7 +23,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.ApiStatus
-import java.nio.file.Path
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
@@ -43,7 +42,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * All resource mutation methods are called exclusively from the resource collection coroutine,
  * so they are inherently single-threaded and do not require additional synchronization.
  * Plain [LinkedHashMap] is used instead of [java.util.concurrent.ConcurrentHashMap].
- * State read from other threads ([resources], [projectResources]) is published as immutable snapshots.
+ * Other threads read [resources]. For this reason, the manager publishes it as an immutable snapshot.
  */
 @ApiStatus.Internal
 class AppHostResourceManager(
@@ -64,9 +63,6 @@ class AppHostResourceManager(
 
     private val _resources = MutableStateFlow<List<AspireResource>>(emptyList())
     val resources: StateFlow<List<AspireResource>> = _resources.asStateFlow()
-
-    private val _projectResources = MutableStateFlow<Map<Path, List<AspireResource>>>(emptyMap())
-    val projectResources: StateFlow<Map<Path, List<AspireResource>>> = _projectResources.asStateFlow()
 
     init {
         cs.launch {
@@ -170,7 +166,6 @@ class AppHostResourceManager(
 
         resourcesByName[resource.resourceName] = resource
         publishResources()
-        addProjectResource(resource, resource.data.value.projectFilePath())
 
         withContext(uiDispatcher) {
             project.messageBus.syncPublisher(ResourceListener.TOPIC).resourceCreated(resource)
@@ -178,13 +173,7 @@ class AppHostResourceManager(
     }
 
     private suspend fun updateResource(resource: AspireResource, data: AspireResourceData) {
-        val oldProjectFilePath = resource.data.value.projectFilePath()
         resource.update(data)
-        val newProjectFilePath = data.projectFilePath()
-        if (oldProjectFilePath != newProjectFilePath) {
-            removeProjectResource(resource, oldProjectFilePath)
-            addProjectResource(resource, newProjectFilePath)
-        }
 
         withContext(uiDispatcher) {
             project.messageBus.syncPublisher(ResourceListener.TOPIC).resourceUpdated(resource)
@@ -195,7 +184,6 @@ class AppHostResourceManager(
         if (resourcesByName.remove(resource.resourceName) == null) return
 
         publishResources()
-        removeProjectResource(resource, resource.data.value.projectFilePath())
 
         withContext(uiDispatcher) {
             project.messageBus.syncPublisher(ResourceListener.TOPIC).resourceDeleted(resource)
@@ -206,33 +194,6 @@ class AppHostResourceManager(
 
     private fun publishResources() {
         _resources.value = resourcesByName.values.toList()
-    }
-
-    private fun addProjectResource(resource: AspireResource, projectFilePath: Path?) {
-        if (projectFilePath == null) return
-
-        val current = _projectResources.value
-        val resourcesWithPath = current[projectFilePath].orEmpty()
-        if (resource in resourcesWithPath) return
-
-        _projectResources.value = buildMap {
-            putAll(current)
-            put(projectFilePath, resourcesWithPath + resource)
-        }
-    }
-
-    private fun removeProjectResource(resource: AspireResource, projectFilePath: Path?) {
-        if (projectFilePath == null) return
-
-        val current = _projectResources.value
-        val resourcesWithPath = current[projectFilePath] ?: return
-        val remainingResources = resourcesWithPath - resource
-
-        _projectResources.value = buildMap {
-            putAll(current)
-            if (remainingResources.isEmpty()) remove(projectFilePath)
-            else put(projectFilePath, remainingResources)
-        }
     }
 
     private suspend fun clearAllResources() {

@@ -3,6 +3,7 @@ package com.jetbrains.aspire.unit.services
 import com.jetbrains.aspire.worker.AspireAppHostId
 import com.jetbrains.aspire.worker.AspireResourceData
 import com.jetbrains.aspire.worker.AspireResourceId
+import com.jetbrains.aspire.worker.AspireResourceProperty
 import com.jetbrains.aspire.worker.ResourceKind
 import com.jetbrains.aspire.worker.ResourceLaunchConfigurationType
 import com.jetbrains.aspire.worker.ResourceState
@@ -15,6 +16,7 @@ internal fun testAspireResourceData(
     parentName: String? = null,
     isHidden: Boolean = false,
     state: ResourceState? = null,
+    projectPath: String? = null,
 ): AspireResourceData =
     AspireResourceData(
         id = AspireResourceId(appHostId, resourceName),
@@ -40,7 +42,7 @@ internal fun testAspireResourceData(
         stoppedAt = null,
         exitCode = null,
         pid = null,
-        projectPath = null,
+        projectPath = projectPath?.let { AspireResourceProperty(it, false) },
         executablePath = null,
         executableWorkDir = null,
         args = null,

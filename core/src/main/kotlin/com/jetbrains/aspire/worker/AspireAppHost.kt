@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class AspireAppHost(
     override val id: AspireAppHostId,
     val name: String,
-    val appHostPath: Path,
+    override val appHostPath: Path,
     private val project: Project,
     parentCs: CoroutineScope
 ) : Disposable, AspireAppHostModel {
@@ -74,8 +74,6 @@ class AspireAppHost(
 
     override val resources: StateFlow<List<AspireResource>>
         get() = resourceManager.resources
-    val projectResources: StateFlow<Map<Path, List<AspireResource>>>
-        get() = resourceManager.projectResources
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val aspireDashboardUrl: StateFlow<String?> = resources
