@@ -50,8 +50,11 @@ internal class GrpcResourceClient(
 
         private fun createChannel(uri: URI): ManagedChannel {
             NettyChannelProviderRegistrationService.ensureChannelProviderRegistered()
-            val builder = NettyChannelBuilder.forAddress(uri.host, uri.port)
-            if (uri.scheme.equals("https", ignoreCase = true)) {
+            val isHttps = uri.scheme.equals("https", ignoreCase = true)
+            val host = requireNotNull(uri.host) { "Resource service endpoint URL '$uri' has no host" }
+            val port = if (uri.port != -1) uri.port else if (isHttps) 443 else 80
+            val builder = NettyChannelBuilder.forAddress(host, port)
+            if (isHttps) {
                 builder.sslContext(buildSslContext())
             } else {
                 builder.usePlaintext()

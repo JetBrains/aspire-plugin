@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `PluginException` on IDE startup: the "Aspire CLI Configuration..." action cannot be added to the `ServiceView.AddService` group
+- "Configuration ... already exists" exception when an Aspire AppHost is run from the gutter and an Aspire run configuration with the same name already exists
+- `NullPointerException` and no resources in the Services tool window when the `ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL` environment variable lists several URLs or contains a URL the IDE cannot parse
+
 ## [2.10.3] - 2026-12-17
 
 ### Fixed

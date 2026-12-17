@@ -15,6 +15,7 @@ import com.jetbrains.aspire.dcp.AspireSessionServer
 import com.jetbrains.aspire.dcp.AspireSessionServerEndpoint
 import com.jetbrains.aspire.resources.AspireResourceClient
 import com.jetbrains.aspire.grpc.GrpcResourceClientFactory
+import com.jetbrains.aspire.grpc.resolveResourceServiceEndpointUrl
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.*
@@ -109,8 +110,12 @@ class AspireAppHost(
                 if (state !is AspireAppHostState.Started) return@collectLatest
 
                 val environment = state.environment
-                val endpointUrl = environment.resourceServiceEndpointUrl
-                val client: AspireResourceClient = if (endpointUrl.isNullOrEmpty()) {
+                val configuredEndpointUrl = environment.resourceServiceEndpointUrl
+                val endpointUrl = configuredEndpointUrl?.let(::resolveResourceServiceEndpointUrl)
+                if (endpointUrl == null && !configuredEndpointUrl.isNullOrBlank()) {
+                    LOG.warn("Unable to connect to the resource service endpoint URL '$configuredEndpointUrl' of $appHostPath, using the Aspire CLI to observe resources")
+                }
+                val client: AspireResourceClient = if (endpointUrl == null) {
                     LOG.trace { "Initializing CLI resource client for $appHostPath" }
                     service<AspireCliResourceClientFactory>().create(project, id, appHostPath)
                 } else {

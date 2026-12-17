@@ -4,6 +4,7 @@
         <module name="intellij.aspire.shared"/>
         <module name="intellij.aspire.core.frontend"/>
         <plugin id="intellij.execution.serviceView.plugin"/>
+        <module name="intellij.platform.execution.serviceView"/>
     </dependencies>
 
     <resource-bundle>messages.AspireServicesBundle</resource-bundle>
