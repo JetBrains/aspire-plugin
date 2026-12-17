@@ -35,6 +35,8 @@ internal class WasmHostProjectSessionProcessLauncher : DotNetSessionWithHotReloa
 
     override val priority = 3
 
+    override val supportsExternalBuild = true
+
     @Suppress("JetBrainsInternalApiUsage")
     override val hotReloadExtension = WasmHostHotReloadConfigurationExtension()
     override val supportedRunnableProjectKinds: List<RunnableProjectKind> = listOf(RunnableProjectKinds.DotNetCore)
@@ -90,6 +92,10 @@ internal class WasmHostProjectSessionProcessLauncher : DotNetSessionWithHotReloa
         aspireHostProjectPath
     )
 
+    // A debug session debugs the WebAssembly client in the browser, so it is started even if the process
+    // doesn't run the project output (e.g., a dev server of a standalone Blazor WebAssembly app)
+    override fun canRunUnderDebugger(sessionExecutable: SessionExecutable) = true
+
     override suspend fun getDotNetExecutable(
         launchConfiguration: SessionProcessLaunchConfiguration,
         isDebugSession: Boolean,
@@ -98,11 +104,11 @@ internal class WasmHostProjectSessionProcessLauncher : DotNetSessionWithHotReloa
         sessionProcessLifetime: Lifetime
     ): SessionExecutable? {
         val factory = DotNetProjectSessionExecutableFactory.getInstance(project)
-        val addBrowserAction = !isDebugSession
         val executable = factory.createExecutable(
             launchConfiguration,
             aspireRunConfiguration,
-            addBrowserAction,
+            // The debug profile launches its own debuggable browser
+            !isDebugSession,
             supportedRunnableProjectKinds
         )
         if (executable == null) {

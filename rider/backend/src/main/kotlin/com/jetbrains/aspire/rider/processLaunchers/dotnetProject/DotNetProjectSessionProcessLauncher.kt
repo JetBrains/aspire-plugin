@@ -8,7 +8,6 @@ import com.jetbrains.aspire.rider.processLaunchers.DotNetProjectSessionExecutabl
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionWithHotReloadProcessLauncher
 import com.jetbrains.aspire.rider.processLaunchers.SessionExecutable
 import com.jetbrains.aspire.rider.processLaunchers.SessionProcessLaunchConfiguration
-import com.jetbrains.aspire.rider.processLaunchers.externalBuild.ExternalBuildSessionExecutableFactory
 import com.jetbrains.aspire.rider.run.AspireRiderRunConfiguration
 import com.jetbrains.rd.util.lifetime.Lifetime
 import com.jetbrains.rider.model.RunnableProjectKind
@@ -27,6 +26,8 @@ internal class DotNetProjectSessionProcessLauncher : DotNetSessionWithHotReloadP
     }
 
     override val priority = 10
+
+    override val supportsExternalBuild = true
 
     @Suppress("JetBrainsInternalApiUsage")
     override val hotReloadExtension = DotNetProjectHotReloadConfigurationExtension()
@@ -79,13 +80,6 @@ internal class DotNetProjectSessionProcessLauncher : DotNetSessionWithHotReloadP
         project: Project,
         sessionProcessLifetime: Lifetime
     ): SessionExecutable? {
-        // The AppHost has already built the project, so the executable is resolved from its build
-        if (launchConfiguration.externalBuild != null) {
-            return ExternalBuildSessionExecutableFactory.getInstance(project)
-                .createExecutable(launchConfiguration, aspireRunConfiguration)
-                .getOrNull()
-        }
-
         val factory = DotNetProjectSessionExecutableFactory.getInstance(project)
         val executable = factory.createExecutable(
             launchConfiguration,

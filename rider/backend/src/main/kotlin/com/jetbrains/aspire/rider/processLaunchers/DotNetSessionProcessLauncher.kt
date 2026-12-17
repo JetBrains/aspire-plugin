@@ -63,7 +63,7 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
             sessionProcessLifetime
         )
         if (sessionExecutable == null) {
-            LOG.warn("Unable to create an executable for the project ${launchConfiguration.projectPath}")
+            LOG.warn("Unable to create a run executable for the project ${launchConfiguration.projectPath}")
             sessionProcessEventListener.processNotStarted()
             return
         }
@@ -71,7 +71,7 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
         startRunProcess(
             sessionId,
             launchConfiguration,
-            sessionExecutable.executable,
+            sessionExecutable,
             sessionProcessEventListener,
             sessionProcessLifetime,
             appHostFile,
@@ -82,16 +82,16 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
     private suspend fun startRunProcess(
         sessionId: String,
         launchConfiguration: SessionProcessLaunchConfiguration,
-        executable: DotNetExecutable,
+        sessionExecutable: SessionExecutable,
         sessionProcessEventListener: ProcessListener,
         sessionProcessLifetime: Lifetime,
         appHostFile: Path,
         project: Project
     ) {
-        val executableWithDetectedType = executable.withDetectedExecutableType()
+        val executableWithDetectedType = sessionExecutable.executable.withDetectedExecutableType()
         val executableWithOTLPEndpoint = modifyDotNetExecutableToUseCustomOTLPEndpoint(executableWithDetectedType)
         val (modifiedExecutable, callback) = modifyDotNetExecutable(
-            executableWithOTLPEndpoint,
+            sessionExecutable.copy(executable = executableWithOTLPEndpoint),
             launchConfiguration,
             sessionProcessLifetime,
             project
@@ -130,18 +130,18 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
         val sessionExecutable =
             getDotNetExecutable(launchConfiguration, true, aspireRunConfig, project, sessionProcessLifetime)
         if (sessionExecutable == null) {
-            LOG.warn("Unable to create an executable for the project ${launchConfiguration.projectPath}")
+            LOG.warn("Unable to create a debug executable for the project ${launchConfiguration.projectPath}")
             sessionProcessEventListener.processNotStarted()
             return
         }
 
-        val (executable, browserSettings, canRunUnderDebugger) = sessionExecutable
-        if (!canRunUnderDebugger) {
+        val (executable, browserSettings) = sessionExecutable
+        if (!canRunUnderDebugger(sessionExecutable)) {
             LOG.warn("Running ${launchConfiguration.projectPath} without debugger because the executable doesn't run the project output: ${executable.exePath}")
             startRunProcess(
                 sessionId,
                 launchConfiguration,
-                executable,
+                sessionExecutable,
                 sessionProcessEventListener,
                 sessionProcessLifetime,
                 appHostFile,
@@ -249,13 +249,20 @@ internal abstract class DotNetSessionProcessLauncher : DotNetSessionProcessLaunc
         return executable.copy(environmentVariables = envs)
     }
 
+    /**
+     * Whether a debug session starts the [sessionExecutable] under the debugger.
+     * Otherwise, the debug session falls back to a run session.
+     */
+    protected open fun canRunUnderDebugger(sessionExecutable: SessionExecutable): Boolean =
+        sessionExecutable.runsProjectOutput
+
     protected open suspend fun modifyDotNetExecutable(
-        executable: DotNetExecutable,
+        sessionExecutable: SessionExecutable,
         launchConfiguration: SessionProcessLaunchConfiguration,
         lifetime: Lifetime,
         project: Project
     ): Pair<DotNetExecutable, ProgramRunner.Callback?> {
-        return executable to null
+        return sessionExecutable.executable to null
     }
 
     protected abstract fun getRunProfile(

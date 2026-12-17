@@ -11,17 +11,22 @@ import kotlin.io.path.isRegularFile
 
 /**
  * The command that MSBuild `ComputeRunArguments` resolves to run a project.
- *
- * @property runsProjectOutput `true` if the command runs the project output (`TargetPath` or its apphost),
- * so the process can be debugged.
  */
 @ApiStatus.Internal
 data class ProjectRunCommand(
     val executablePath: Path,
     val arguments: List<String>,
     val workingDirectory: Path,
-    val runsProjectOutput: Boolean,
-)
+    val targetPath: Path?,
+) {
+    /**
+     * `true` if the command runs the project output ([targetPath] or its apphost next to it),
+     * so the process can be debugged.
+     */
+    val runsProjectOutput: Boolean
+        get() = targetPath != null &&
+                executablePath.pathWithoutExeOrDllExtension == targetPath.pathWithoutExeOrDllExtension
+}
 
 /**
  * Run properties of a project resolved from its raw MSBuild [RunProperties].
@@ -80,19 +85,16 @@ fun resolveProjectRunCommand(
         // Run the assembly directly so that Rider uses its .NET runtime and can debug it.
         val assemblyPath = arguments.getOrNull(1)?.let { workingDirectory.resolve(it).normalize() }
         if (targetPath != null && arguments.firstOrNull() == "exec" && assemblyPath == targetPath) {
-            return Result.success(ProjectRunCommand(targetPath, arguments.drop(2), workingDirectory, true))
+            return Result.success(ProjectRunCommand(targetPath, arguments.drop(2), workingDirectory, targetPath))
         }
 
         // Other `dotnet` commands (e.g. `dotnet exec` of a dev server) run with the same .NET CLI as MSBuild
-        return Result.success(ProjectRunCommand(dotNetCliPath, arguments, workingDirectory, false))
+        return Result.success(ProjectRunCommand(dotNetCliPath, arguments, workingDirectory, targetPath))
     }
 
-    // The command runs either the assembly itself or its apphost next to it
     val executablePath = resolveExecutablePath(runCommand, workingDirectory)
-    val runsProjectOutput =
-        targetPath != null && executablePath.pathWithoutExeOrDllExtension == targetPath.pathWithoutExeOrDllExtension
 
-    return Result.success(ProjectRunCommand(executablePath, arguments, workingDirectory, runsProjectOutput))
+    return Result.success(ProjectRunCommand(executablePath, arguments, workingDirectory, targetPath))
 }
 
 // A full path to `dotnet` is a user program, not the SDK-provided host

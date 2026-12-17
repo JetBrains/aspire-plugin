@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- [RIDER-146335](https://youtrack.jetbrains.com/issue/RIDER-146335) Blazor WebAssembly debugger does not attach in Aspire project registered with AddDotnetProject
+
+## [2.10.2] - 2026-12-10
+
 ### Added
 
 - Generate an Aspire CLI run configuration for a non-.NET AppHost (for example, `apphost.ts`) from `aspire.config.json`
@@ -885,7 +891,8 @@
 
 - Support for running and debugging of Aspire projects
 
-[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.1...HEAD
+[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.2...HEAD
+[2.10.2]: https://github.com/JetBrains/aspire-plugin/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/JetBrains/aspire-plugin/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/JetBrains/aspire-plugin/compare/2.9.11...2.10.0
 [2.9.11]: https://github.com/JetBrains/aspire-plugin/compare/2.9.10...2.9.11
