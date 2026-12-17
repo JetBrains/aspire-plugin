@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.10.3] - 2026-12-17
+
 ### Fixed
 
 - [RIDER-146335](https://youtrack.jetbrains.com/issue/RIDER-146335) Blazor WebAssembly debugger does not attach in Aspire project registered with AddDotnetProject
@@ -893,7 +895,8 @@
 
 - Support for running and debugging of Aspire projects
 
-[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.2...HEAD
+[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.3...HEAD
+[2.10.3]: https://github.com/JetBrains/aspire-plugin/compare/2.10.2...2.10.3
 [2.10.2]: https://github.com/JetBrains/aspire-plugin/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/JetBrains/aspire-plugin/compare/2.10.0...2.10.1
 [2.10.0]: https://github.com/JetBrains/aspire-plugin/compare/2.9.11...2.10.0
