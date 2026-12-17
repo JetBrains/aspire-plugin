@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BlazorWasmApp/BlazorWasmApp.csproj" />
+  <Project Path="BlazorWasmGatewayAspireApp.ApiService/BlazorWasmGatewayAspireApp.ApiService.csproj" />
+  <Project Path="BlazorWasmGatewayAspireApp.AppHost/BlazorWasmGatewayAspireApp.AppHost.csproj" />
+  <Project Path="BlazorWasmGatewayAspireApp.ClientServiceDefaults/BlazorWasmGatewayAspireApp.ClientServiceDefaults.csproj" />
+  <Project Path="BlazorWasmGatewayAspireApp.ServiceDefaults/BlazorWasmGatewayAspireApp.ServiceDefaults.csproj" />
+</Solution>
