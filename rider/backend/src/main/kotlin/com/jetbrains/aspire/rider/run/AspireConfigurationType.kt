@@ -191,16 +191,14 @@ class AspireConfigurationType : ConfigurationTypeBase(
     override fun createFromTemplate(
         runConfigurationTemplate: RunConfigurationTemplate, runManager: RunManager
     ): RunConfiguration {
-        val name = runConfigurationTemplate.entries.singleOrNull { it.key == RunConfigurationTemplateKey.Name }?.value
+        val templateName = runConfigurationTemplate.entries.singleOrNull { it.key == RunConfigurationTemplateKey.Name }?.value
             ?: throw Exception("Name key not found in template")
         val projectFilePath =
             runConfigurationTemplate.entries.singleOrNull { it.key == RunConfigurationTemplateKey.ProjectFilePath }?.value
         val dotNetFile =
             runConfigurationTemplate.entries.singleOrNull { it.key == RunConfigurationTemplateKey.DotNetFilePath }?.value
 
-        if (runManager.allConfigurationsList.any { it.type is AspireConfigurationType && it.name == name }) {
-            throw Exception("Configuration $name already exists")
-        }
+        val name = runManager.suggestUniqueName(templateName, this)
 
         val templateProfileName = runConfigurationTemplate.entries.singleOrNull {
             it.key == RunConfigurationTemplateKey.LaunchSettingsProfile

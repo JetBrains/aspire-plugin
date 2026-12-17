@@ -7,6 +7,7 @@
 ### Fixed
 
 - `PluginException` on IDE startup: the "Aspire CLI Configuration..." action cannot be added to the `ServiceView.AddService` group
+- "Configuration ... already exists" exception when an Aspire AppHost is run from the gutter and an Aspire run configuration with the same name already exists
 
 ## [2.10.3] - 2026-12-17
 
