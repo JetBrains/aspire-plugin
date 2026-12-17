@@ -113,6 +113,7 @@ internal class AspireCliResourceConverterTest {
     @CsvSource("Project, Project", "Container, Container", "Executable, Executable", "Parameter, Parameter",
                "ExternalService, ExternalService", "MongoDBDatabaseResource, MongoDB", "MySqlDatabaseResource, MySql",
                "PostgresDatabaseResource, Postgres", "SqlServerDatabaseResource, SqlServer", "AzureStorageResource, AzureStorageResource",
+               "BlazorWasmApp, BlazorWasmApp",
                "FutureType, Unknown")
     fun `resource types include database aliases and unknown types`(type: String, expected: ResourceKind) {
         val resource = AspireCliResource("resource", resourceType = type)
@@ -401,8 +402,14 @@ internal class AspireCliResourceConverterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["project", "project-with-external-build.v1"])
-    fun `properties populate process paths and container data`(launchConfigurationType: String) {
+    @CsvSource(
+        "project, Project",
+        "project-with-external-build.v1, ProjectWithExternalBuild",
+    )
+    fun `properties populate process paths and container data`(
+        launchConfigurationType: String,
+        expectedLaunchConfigurationType: ResourceLaunchConfigurationType,
+    ) {
         val properties = mapOf(
             "resource.launchConfigurationType" to launchConfigurationType,
             "executable.pid" to "123",
@@ -423,7 +430,7 @@ internal class AspireCliResourceConverterTest {
 
         val data = convert(resource)
 
-        assertEquals(ResourceLaunchConfigurationType.Project, data.launchConfigurationType)
+        assertEquals(expectedLaunchConfigurationType, data.launchConfigurationType)
         assertEquals(AspireResourceProperty(7, false), data.exitCode)
         assertEquals(AspireResourceProperty(123, false), data.pid)
         assertEquals(AspireResourceProperty("/src/api.csproj", false), data.projectPath)

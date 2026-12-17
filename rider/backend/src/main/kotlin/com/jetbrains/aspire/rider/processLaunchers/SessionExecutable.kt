@@ -6,12 +6,14 @@ import com.jetbrains.rider.runtime.DotNetExecutable
 /**
  * An executable that runs an Aspire session.
  *
- * @property canRunUnderDebugger `true` if the executable is started under the debugger in a debug session.
- * `false` if the executable doesn't run the project output (e.g., MSBuild resolved a dev server command),
- * so a debug session falls back to a run session.
+ * @property runsProjectOutput `true` if the executable runs the project output.
+ * `false` if it runs something else (e.g., MSBuild resolved a dev server command).
+ * @property canApplyHotReload `true` if Hot Reload can apply changes compiled from the solution project to the process.
+ * `false` if the process uses another output (e.g., the AppHost built the project with another configuration).
  */
 internal data class SessionExecutable(
     val executable: DotNetExecutable,
     val browserSettings: StartBrowserSettings? = null,
-    val canRunUnderDebugger: Boolean = true,
+    val runsProjectOutput: Boolean = true,
+    val canApplyHotReload: Boolean = true,
 )

@@ -98,6 +98,7 @@ internal class RiderResourceListener(private val project: Project) : ResourceLis
         ResourceKind.Postgres -> AspireRdResourceKind.Postgres
         ResourceKind.SqlServer -> AspireRdResourceKind.SqlServer
         ResourceKind.AzureStorageResource -> AspireRdResourceKind.AzureStorageResource
+        ResourceKind.BlazorWasmApp -> AspireRdResourceKind.BlazorWasmApp
         ResourceKind.Unknown -> AspireRdResourceKind.Unknown
     }
 }

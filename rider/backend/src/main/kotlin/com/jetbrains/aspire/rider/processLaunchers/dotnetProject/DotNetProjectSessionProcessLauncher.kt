@@ -27,6 +27,8 @@ internal class DotNetProjectSessionProcessLauncher : DotNetSessionWithHotReloadP
 
     override val priority = 10
 
+    override val supportsExternalBuild = true
+
     @Suppress("JetBrainsInternalApiUsage")
     override val hotReloadExtension = DotNetProjectHotReloadConfigurationExtension()
     override val supportedRunnableProjectKinds: List<RunnableProjectKind> =

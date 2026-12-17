@@ -1,0 +1,8 @@
+{
+  "appHost": {
+    "path": "BlazorWasmGatewayAspireApp.AppHost/BlazorWasmGatewayAspireApp.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.0"
+  }
+}

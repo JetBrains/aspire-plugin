@@ -17,12 +17,12 @@ import com.intellij.openapi.vfs.findPsiFile
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
 import com.jetbrains.aspire.rider.AspireRiderBundle
+import com.jetbrains.aspire.rider.util.getProjectType
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.PsiTreeWalker
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.RiderTextContent
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.session.CsIndentingNaiveRulesSet
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.session.RiderIndentingEditorSettings
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.session.calculateCsIndent
-import com.jetbrains.rider.model.RdProjectDescriptor
 import com.jetbrains.rider.model.RdProjectType
 import com.jetbrains.rider.projectView.workspace.ProjectModelEntity
 import java.nio.file.Path
@@ -63,8 +63,7 @@ internal class AspireServiceDefaultsModificationService(private val project: Pro
 
         var methodsWereInserted = false
         for ((projectFilePath, projectEntity) in project) {
-            val descriptor = projectEntity?.descriptor
-            val projectType = (descriptor as? RdProjectDescriptor)?.specificType
+            val projectType = projectEntity?.getProjectType()
             val isWebProject = projectType == RdProjectType.Web
             val isMauiProject = projectType == RdProjectType.MAUI
 

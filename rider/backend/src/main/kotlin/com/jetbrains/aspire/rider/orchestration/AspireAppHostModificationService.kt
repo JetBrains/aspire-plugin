@@ -19,6 +19,7 @@ import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiFile
 import com.intellij.workspaceModel.ide.toPath
 import com.jetbrains.aspire.rider.AspireRiderBundle
+import com.jetbrains.aspire.rider.util.getProjectType
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.PsiTreeWalker
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.RiderTextContent
 import com.jetbrains.rider.languages.fileTypes.csharp.kotoparser.lexer.CSharpTokenType
@@ -158,7 +159,7 @@ internal class AspireAppHostModificationService(private val project: Project) {
         projectEntities: List<ProjectModelEntity>
     ): MutableList<String> {
         val linesToInsert = mutableListOf<String>()
-        val projectsByType = projectEntities.groupBy { getProjectType(it) }
+        val projectsByType = projectEntities.groupBy { it.getProjectType() }
         for ((projectType, projects) in projectsByType) {
             if (projectType == null) continue
             val handler = AspireProjectOrchestrationHandler.getHandlerForType(projectType)

@@ -63,6 +63,7 @@ enum class ResourceKind {
     Postgres,
     SqlServer,
     AzureStorageResource,
+    BlazorWasmApp,
     Unknown
 }
 
@@ -70,6 +71,7 @@ enum class ResourceKind {
 @Serializable
 enum class ResourceLaunchConfigurationType {
     Project,
+    ProjectWithExternalBuild,
     AzureFunctions,
     Unknown
 }

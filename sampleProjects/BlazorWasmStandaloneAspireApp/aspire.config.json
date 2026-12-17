@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "BlazorWasmStandaloneAspireApp.AppHost/BlazorWasmStandaloneAspireApp.AppHost.csproj"
+  }
+}

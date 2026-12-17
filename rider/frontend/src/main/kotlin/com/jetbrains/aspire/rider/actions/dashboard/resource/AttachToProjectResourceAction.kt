@@ -12,6 +12,11 @@ import com.jetbrains.aspire.worker.ResourceLaunchConfigurationType
 import com.jetbrains.aspire.worker.projectFilePath
 import kotlinx.coroutines.launch
 
+private val attachableLaunchConfigurationTypes = setOf(
+    ResourceLaunchConfigurationType.Project,
+    ResourceLaunchConfigurationType.ProjectWithExternalBuild
+)
+
 internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
     override fun performAction(event: AnActionEvent, resourceData: AspireResourceData, project: Project) {
         val pid = resourceData.pid?.value ?: return
@@ -24,7 +29,7 @@ internal class AttachToProjectResourceAction : AspireResourceBaseAction() {
         val pid = resourceData.pid?.value
         val projectPath = resourceData.projectFilePath()
         if (resourceData.kind != ResourceKind.Project ||
-            resourceData.launchConfigurationType != ResourceLaunchConfigurationType.Project ||
+            resourceData.launchConfigurationType !in attachableLaunchConfigurationTypes ||
             resourceData.state != ResourceState.Running ||
             pid == null ||
             projectPath == null

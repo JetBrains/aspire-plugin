@@ -8,7 +8,6 @@ import com.jetbrains.rider.run.aspire.AspireProjectHotReloadConfigurationExtensi
 import com.jetbrains.rider.run.configurations.RuntimeHotReloadRunConfigurationInfo
 import com.jetbrains.rider.run.configurations.launchSettings.LaunchSettingsJsonService
 import com.jetbrains.rider.runtime.DotNetExecutable
-import java.nio.file.Path
 
 /**
  * An implementation of the `SessionProcessLauncherExtension` interface that modifies created [DotNetExecutable]
@@ -20,13 +19,17 @@ internal abstract class DotNetSessionWithHotReloadProcessLauncher : DotNetRunnab
 
     @Suppress("JetBrainsInternalApiUsage")
     override suspend fun modifyDotNetExecutable(
-        executable: DotNetExecutable,
-        sessionProjectPath: Path,
-        launchProfile: String?,
+        sessionExecutable: SessionExecutable,
+        launchConfiguration: SessionProcessLaunchConfiguration,
         lifetime: Lifetime,
         project: Project
     ): Pair<DotNetExecutable, ProgramRunner.Callback?> {
-        val runnableProject = findSupportedRunnableProjectByPath(sessionProjectPath, project)
+        val executable = sessionExecutable.executable
+        if (!sessionExecutable.canApplyHotReload) {
+            return executable to null
+        }
+
+        val runnableProject = findSupportedRunnableProjectByPath(launchConfiguration.projectPath, project)
             ?: return executable to null
 
         val hotReloadRunInfo = RuntimeHotReloadRunConfigurationInfo(
@@ -37,6 +40,7 @@ internal abstract class DotNetSessionWithHotReloadProcessLauncher : DotNetRunnab
             null
         )
 
+        val launchProfile = launchConfiguration.launchProfile
         val profile = if (!launchProfile.isNullOrEmpty()) {
             LaunchSettingsJsonService
                 .getInstance(project)

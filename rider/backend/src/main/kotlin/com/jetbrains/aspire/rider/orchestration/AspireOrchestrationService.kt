@@ -16,6 +16,7 @@ import com.intellij.platform.ide.progress.withBackgroundProgress
 import com.intellij.workspaceModel.ide.toPath
 import com.jetbrains.aspire.rider.AspireRiderBundle
 import com.jetbrains.aspire.rider.util.findExistingAppHost
+import com.jetbrains.aspire.rider.util.getProjectType
 import com.jetbrains.rd.platform.util.TimeoutTracker
 import com.jetbrains.rider.ijent.extensions.toNioPath
 import com.jetbrains.rider.projectView.workspace.ProjectModelEntity
@@ -106,7 +107,7 @@ class AspireOrchestrationService(private val project: Project) {
 
         val appHostFileWasModified = updateAppHostProject(appHostEntity, projectEntities)
 
-        val projectsByType = projectEntities.groupBy { getProjectType(it) }
+        val projectsByType = projectEntities.groupBy { it.getProjectType() }
         var anyProjectModified = false
 
         for ((projectType, projects) in projectsByType) {
@@ -160,7 +161,7 @@ class AspireOrchestrationService(private val project: Project) {
         }
 
         val projectsRequiringReference = projectEntities.filter { entity ->
-            val projectType = getProjectType(entity) ?: return@filter false
+            val projectType = entity.getProjectType() ?: return@filter false
             AspireProjectOrchestrationHandler.getHandlerForType(projectType)?.requiresProjectReference == true
         }
         val projectsToRegister = if (projectsRequiringReference.isEmpty()) {
