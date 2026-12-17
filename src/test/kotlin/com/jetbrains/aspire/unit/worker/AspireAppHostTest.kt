@@ -378,6 +378,27 @@ internal class AspireAppHostTest {
     }
 
     @Test
+    fun `CLI resource client is created when the resource endpoint cannot be parsed`() = timeoutRunBlocking {
+        val host = createAppHost()
+        val environment = AspireAppHost.AppHostEnvironment("https://my_host:22057", null, null)
+
+        startAppHostAndWaitForCliResourceClient(host, environment)
+
+        assertEquals(listOf(appHostId), mockCliFactory.appHostIds)
+        assertTrue(mockFactory.clientsFlow.value.isEmpty())
+    }
+
+    @Test
+    fun `gRPC client is created with the first URL of the resource endpoint`() = timeoutRunBlocking {
+        val host = createAppHost()
+        val environment = AspireAppHost.AppHostEnvironment("http://localhost:18889;https://localhost:18890", null, null)
+
+        startAppHostAndWaitForResourceClient(host, environment)
+
+        assertEquals(listOf("http://localhost:18889"), mockFactory.endpointUrls)
+    }
+
+    @Test
     fun `stopping the host cancels subscriptions before closing the CLI client`() = timeoutRunBlocking {
         val host = createAppHost()
         val environment = AspireAppHost.AppHostEnvironment.EMPTY
