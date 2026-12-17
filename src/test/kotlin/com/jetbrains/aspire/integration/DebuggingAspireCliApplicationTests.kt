@@ -6,6 +6,8 @@ import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.execution.runners.ProgramRunner
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.FileEditorOpenRequest
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.refreshAndFindVirtualFile
@@ -29,6 +31,7 @@ import com.jetbrains.rider.test.junit5.base.debugger.DebuggerTestBase
 import com.jetbrains.rider.test.scriptingApi.DebugTestExecutionContext
 import com.jetbrains.rider.test.scriptingApi.buildSolutionWithReSharperBuild
 import com.jetbrains.rider.test.scriptingApi.toggleBreakpoint
+import com.jetbrains.rider.test.scriptingApi.waitForDaemon
 import com.jetbrains.rider.test.shared.constants.TeamCityTags
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -149,9 +152,16 @@ class DebuggingAspireCliApplicationTests : DebuggerTestBase() {
 
     // A file-based AppHost isn't part of any project until the run starts, and the backend offers breakpoint
     // positions in such a file only while it's opened in an editor, as it is when a user sets a breakpoint.
+    // The breakpoint is toggled only after the backend daemon has processed the opened document: otherwise
+    // the backend may compute breakpoint variants for a stale document version, and the platform logs an error.
     private fun setBreakpointInOpenedFile(file: VirtualFile, line: Int) {
-        FileEditorManager.getInstance(project).openFile(file, true)
+        val openRequest = FileEditorOpenRequest.withFocus(true)
+        val editorFuture = FileEditorManager.getInstance(project)
+            .requestOpenTextEditor(OpenFileDescriptor(project, file), openRequest)
+        waitAndPump(Duration.ofSeconds(30), { editorFuture.isDone }) { "The editor for ${file.name} wasn't opened" }
+        val editor = requireNotNull(editorFuture.get()) { "Unable to open a text editor for ${file.name}" }
         flushQueues()
+        editor.waitForDaemon()
 
         toggleBreakpoint(project, file, line)
 
