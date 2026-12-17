@@ -5,6 +5,7 @@ import com.intellij.execution.executors.DefaultDebugExecutor
 import com.intellij.execution.runners.ExecutionEnvironmentBuilder
 import com.intellij.execution.runners.ProgramRunner
 import com.intellij.ide.browsers.StartBrowserSettings
+import com.intellij.ide.browsers.WebBrowser
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.application.EDT
@@ -46,7 +47,31 @@ internal suspend fun startBrowserAndAttach(
     lifetime: Lifetime,
     project: Project
 ): ConnectedChromiumBrowser? {
-    val browserInfo = startBrowser(browserStartSettings, project)
+    val appUrl = browserStartSettings?.url
+    if (appUrl == null) {
+        LOG.warn("Unable to find the application URL to open in the browser")
+        return null
+    }
+
+    return startBrowserAndAttach(browserHub, browserHubLifetimeDef, browserStartSettings.browser, appUrl, lifetime, project)
+}
+
+/**
+ * Starts a debuggable Chromium browser with the [appUrl] and attaches the [browserHub] to it.
+ * When the [lifetime] terminates, the function closes the browser and terminates the [browserHubLifetimeDef].
+ *
+ * @param webBrowser the browser to start, or `null` to use the default browser
+ * @return the connected browser, or `null` if the browser cannot start
+ */
+internal suspend fun startBrowserAndAttach(
+    browserHub: BrowserHub,
+    browserHubLifetimeDef: LifetimeDefinition,
+    webBrowser: WebBrowser?,
+    appUrl: String,
+    lifetime: Lifetime,
+    project: Project
+): ConnectedChromiumBrowser? {
+    val browserInfo = startBrowser(webBrowser, appUrl, project)
     if (browserInfo == null) {
         LOG.warn("Unable to obtain browser info")
         return null
@@ -64,13 +89,13 @@ internal suspend fun startBrowserAndAttach(
 }
 
 private suspend fun startBrowser(
-    browserStartSettings: StartBrowserSettings?,
+    selectedBrowser: WebBrowser?,
+    appUrl: String,
     project: Project
 ): ChromiumDebuggableBrowser? {
     try {
-        val webBrowser = BlazorWasmCliOptionsProvider.resolveBrowser(browserStartSettings?.browser)
+        val webBrowser = BlazorWasmCliOptionsProvider.resolveBrowser(selectedBrowser)
         BlazorWasmBrowserUtil.checkBrowserSupported(webBrowser)
-        val appUrl = browserStartSettings?.url ?: return null
 
         return ChromiumDebuggableBrowser.launch(webBrowser, URI.create(appUrl), project)
     } catch (e: CantRunException) {
@@ -85,16 +110,21 @@ private suspend fun startBrowser(
     }
 }
 
+/**
+ * Starts a debug session of the Blazor WebAssembly client for each runtime in each page of the [connectedBrowser].
+ *
+ * @param projectFilePath the path to the project that produces the client output assembly
+ * @param browserRefreshHost the host for hot reload in the browser, or `null` if hot reload is not available
+ */
 internal suspend fun executeClient(
     projectFilePath: String,
+    appUrl: String?,
     browserHub: BrowserHub,
-    browserRefreshHost: BrowserRefreshAgentHost,
+    browserRefreshHost: BrowserRefreshAgentHost?,
     connectedBrowser: ConnectedChromiumBrowser,
-    browserStartSettings: StartBrowserSettings?,
     lifetime: Lifetime,
     project: Project
 ) {
-    val appUrl = browserStartSettings?.url
     val outputAssemblyPath = extractProjectOutputAssemblyPath(projectFilePath, project)
     if (appUrl == null || outputAssemblyPath == null) {
         LOG.warn("Unable to create wasp app environment info")

@@ -31,6 +31,7 @@ internal class WasmHostProjectSessionDebugProfile(
         environment,
         browserSettings,
         sessionProcessEventListener,
-        sessionProcessLifetime
+        sessionProcessLifetime,
+        aspireHostProjectPath
     )
 }

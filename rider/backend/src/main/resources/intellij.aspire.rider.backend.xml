@@ -61,6 +61,8 @@
                 implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.ProjectWithExternalBuildStartSessionRequestHandler"/>
         <startSessionRequestHandler
                 implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.AzureFunctionsStartSessionRequestHandler"/>
+        <startSessionRequestHandler
+                implementation="com.jetbrains.aspire.rider.sessions.sessionHandlers.BrowserStartSessionRequestHandler"/>
 
         <appHostDebugger implementation="com.jetbrains.aspire.rider.debugger.DotNetAppHostDebuggerExtension"/>
 

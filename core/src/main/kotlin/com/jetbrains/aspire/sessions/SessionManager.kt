@@ -27,6 +27,7 @@ enum class ErrorCode {
     AspireSessionNotFound,
     DotNetProjectNotFound,
     UnableToFindSupportedLaunchConfiguration,
+    UnsupportedBrowserDebugTarget,
     Unexpected,
 }
 
@@ -120,6 +121,23 @@ data class ExternalBuildSessionLaunchConfiguration(
 data class AzureFunctionsSessionLaunchConfiguration(
     override val projectPath: Path,
     override val debug: Boolean,
+    override val args: List<String>?,
+    override val envs: List<Pair<String, String>>?
+) : SessionLaunchConfiguration
+
+/**
+ * A launch configuration that debugs a Blazor WebAssembly client in a browser.
+ *
+ * @property projectPath the path to the client project of the Blazor WebAssembly app
+ * @property url the URL that the browser opens
+ * @property browser the browser name from the AppHost, for example `msedge` or `chrome`
+ */
+@ApiStatus.Internal
+data class BrowserSessionLaunchConfiguration(
+    override val projectPath: Path,
+    override val debug: Boolean,
+    val url: String,
+    val browser: String?,
     override val args: List<String>?,
     override val envs: List<Pair<String, String>>?
 ) : SessionLaunchConfiguration

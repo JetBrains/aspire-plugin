@@ -11,6 +11,7 @@ import com.intellij.testFramework.ExtensionTestUtil
 import com.intellij.testFramework.common.timeoutRunBlocking
 import com.intellij.testFramework.replaceService
 import com.jetbrains.aspire.sessions.AzureFunctionsSessionLaunchConfiguration
+import com.jetbrains.aspire.sessions.BrowserSessionLaunchConfiguration
 import com.jetbrains.aspire.sessions.CreateSessionResponse
 import com.jetbrains.aspire.sessions.DeleteSessionResponse
 import com.jetbrains.aspire.sessions.DotNetSessionLaunchConfiguration
@@ -350,6 +351,64 @@ internal class AspireSessionServerTest {
             assertTrue(launchConfiguration.suppressBuild)
             assertEquals(emptyList(), launchConfiguration.args)
             assertEquals(runtimeEnvironment, launchConfiguration.envs)
+        }
+    }
+
+    @Test
+    fun `create session maps browser launch configuration of a Blazor WebAssembly app`() {
+        val sessionManager = MockSessionManager()
+        val expectedClientProjectPath = Path("/p/Client/Client.csproj")
+        val body = """
+            {"launch_configurations":[{"type":"browser","mode":"Debug","url":"https://localhost:7001/app/",
+            "web_root":"/p/Client/Client.csproj","browser":"chrome"}],
+            "env":[{"name":"A","value":"1"}],"args":[]}
+        """.trimIndent()
+
+        withServer(sessionManager) { baseUrl, server ->
+            val response = httpPut("$baseUrl/run_session", body, checkNotNull(server.endpoint).token)
+
+            response.assertStatus(201)
+            val request = checkNotNull(sessionManager.lastCreateRequest)
+            val launchConfiguration = assertIs<BrowserSessionLaunchConfiguration>(request.launchConfiguration)
+            assertEquals(expectedClientProjectPath, launchConfiguration.projectPath)
+            assertEquals("https://localhost:7001/app/", launchConfiguration.url)
+            assertEquals("chrome", launchConfiguration.browser)
+            assertTrue(launchConfiguration.debug)
+            assertEquals(emptyList(), launchConfiguration.args)
+            assertEquals(listOf("A" to "1"), launchConfiguration.envs)
+        }
+    }
+
+    @Test
+    fun `create session rejects browser launch configuration of a JavaScript app`() {
+        val sessionManager = MockSessionManager()
+        val body = """
+            {"launch_configurations":[{"type":"browser","mode":"Debug","url":"http://localhost:5173",
+            "web_root":"/p/frontend","browser":"msedge"}]}
+        """.trimIndent()
+
+        withServer(sessionManager) { baseUrl, server ->
+            val response = httpPut("$baseUrl/run_session", body, checkNotNull(server.endpoint).token)
+
+            response.assertStatus(400)
+            response.assertBodyContains("UnsupportedBrowserDebugTarget")
+            assertNull(sessionManager.lastCreateRequest)
+        }
+    }
+
+    @Test
+    fun `create session rejects browser launch configuration without a URL`() {
+        val sessionManager = MockSessionManager()
+        val body = """
+            {"launch_configurations":[{"type":"browser","mode":"Debug","web_root":"/p/Client/Client.csproj"}]}
+        """.trimIndent()
+
+        withServer(sessionManager) { baseUrl, server ->
+            val response = httpPut("$baseUrl/run_session", body, checkNotNull(server.endpoint).token)
+
+            response.assertStatus(400)
+            response.assertBodyContains("UnsupportedBrowserDebugTarget")
+            assertNull(sessionManager.lastCreateRequest)
         }
     }
 

@@ -75,6 +75,26 @@ fun List<ResourceCommand>.findRebuildCommand() = firstOrNull {
             it.name.equals(ObsoleteRebuildResourceCommand, true)
 }
 
+private const val DebugInBrowserResourceCommand = "debug-in-browser"
+
+/**
+ * Finds the command that debugs the Blazor WebAssembly client of the resource in a browser.
+ */
+@ApiStatus.Internal
+fun List<ResourceCommand>.findDebugInBrowserCommand() = firstOrNull {
+    it.name.equals(DebugInBrowserResourceCommand, true)
+}
+
+private const val StopBrowserDebugResourceCommand = "stop-browser-debug"
+
+/**
+ * Finds the command that stops debugging the Blazor WebAssembly client of the resource in a browser.
+ */
+@ApiStatus.Internal
+fun List<ResourceCommand>.findStopBrowserDebugCommand() = firstOrNull {
+    it.name.equals(StopBrowserDebugResourceCommand, true)
+}
+
 @ApiStatus.Internal
 fun List<ResourceCommand>.hasNonDefaultCommands() = any {
     it.isNonDefault()
@@ -93,4 +113,6 @@ private fun ResourceCommand.isNonDefault() =
             !name.equals(RestartResourceCommand, true) &&
             !name.equals(ObsoleteRestartResourceCommand, true) &&
             !name.equals(RebuildResourceCommand, true) &&
-            !name.equals(ObsoleteRebuildResourceCommand, true)
+            !name.equals(ObsoleteRebuildResourceCommand, true) &&
+            !name.equals(DebugInBrowserResourceCommand, true) &&
+            !name.equals(StopBrowserDebugResourceCommand, true)

@@ -69,6 +69,14 @@ internal object DcpErrors {
         ),
     )
 
+    val UnsupportedBrowserDebugTarget = DcpError(
+        DcpErrorKind.CLIENT,
+        ErrorDetail(
+            "UnsupportedBrowserDebugTarget",
+            "The plugin can debug only Blazor WebAssembly apps in a browser. Browser debugging of JavaScript apps is not supported yet."
+        ),
+    )
+
     val Unexpected = DcpError(
         DcpErrorKind.SERVER,
         ErrorDetail(
@@ -83,6 +91,7 @@ internal object DcpErrors {
         ErrorCode.AspireSessionNotFound -> AspireSessionNotFound
         ErrorCode.DotNetProjectNotFound -> DotNetProjectNotFound
         ErrorCode.UnableToFindSupportedLaunchConfiguration -> UnableToFindSupportedLaunchConfiguration
+        ErrorCode.UnsupportedBrowserDebugTarget -> UnsupportedBrowserDebugTarget
         ErrorCode.Unexpected -> Unexpected
     }
 }

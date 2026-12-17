@@ -31,7 +31,8 @@ internal class WasmHostProjectSessionDebugProfileState(
     environment: ExecutionEnvironment,
     private val browserSettings: StartBrowserSettings?,
     sessionProcessEventListener: ProcessListener,
-    private val sessionProcessLifetime: Lifetime
+    private val sessionProcessLifetime: Lifetime,
+    private val appHostFile: Path?
 ) : DotNetSessionDebugProfileState(
     sessionId,
     dotnetExecutable,
@@ -98,13 +99,23 @@ internal class WasmHostProjectSessionDebugProfileState(
 
         executeClient(
             projectPath.absolutePathString(),
+            browserSettings?.url,
             browserHub,
             browserRefreshHost,
             connectedBrowser,
-            browserSettings,
             sessionProcessLifetime,
             project
         )
+
+        val hostBrowser = WasmHostBrowser(
+            appHostFile,
+            projectPath,
+            browserSettings?.url,
+            browserHub,
+            connectedBrowser,
+            sessionProcessLifetime
+        )
+        WasmHostBrowserRegistry.getInstance(project).register(hostBrowser)
 
         return hostExecutionResult
     }

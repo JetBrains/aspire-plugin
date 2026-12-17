@@ -244,12 +244,44 @@ class AspireSessionServer(
                 mapEnvironmentVariables(session),
             )
 
+            is BrowserLaunchConfiguration -> toBrowserSessionLaunchConfiguration(dcpLaunchConfiguration, session)
+                ?: return null to ErrorCode.UnsupportedBrowserDebugTarget
+
             null -> return null to ErrorCode.UnableToFindSupportedLaunchConfiguration
         }
         val request = CreateSessionRequest(aspireHostId, launchConfiguration)
         val response = sessionManager.createSession(request)
 
         return response.sessionId to response.error
+    }
+
+    /**
+     * Converts a browser launch configuration of a Blazor WebAssembly app.
+     *
+     * The plugin supports only Blazor WebAssembly apps, where the web root is a `.csproj` file.
+     * The function returns `null` for other browser targets, for example JavaScript apps.
+     * The server rejects them immediately, because a session without a handler never terminates.
+     */
+    private fun toBrowserSessionLaunchConfiguration(
+        dcpLaunchConfiguration: BrowserLaunchConfiguration,
+        session: Session,
+    ): BrowserSessionLaunchConfiguration? {
+        val clientProjectPath = dcpLaunchConfiguration.webRoot
+            ?.takeIf { it.endsWith(".csproj", ignoreCase = true) }
+        val url = dcpLaunchConfiguration.url?.takeIf { it.isNotBlank() }
+        if (clientProjectPath == null || url == null) {
+            LOG.info("Browser debugging is not supported for the web root '${dcpLaunchConfiguration.webRoot}' and the URL '$url'")
+            return null
+        }
+
+        return BrowserSessionLaunchConfiguration(
+            Path(clientProjectPath),
+            dcpLaunchConfiguration.mode == Mode.Debug,
+            url,
+            dcpLaunchConfiguration.browser,
+            session.args,
+            mapEnvironmentVariables(session),
+        )
     }
 
     private fun mapEnvironmentVariables(session: Session): List<Pair<String, String>>? =

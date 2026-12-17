@@ -70,6 +70,22 @@ internal data class AzureFunctionsLaunchConfiguration(
     val mode: Mode? = null,
 ) : LaunchConfiguration()
 
+/**
+ * A launch configuration that opens a debug browser for a resource URL.
+ *
+ * Aspire uses it for browser debuggers of Blazor WebAssembly apps and JavaScript apps.
+ * For a Blazor WebAssembly app, [webRoot] is the path to the client `.csproj` file.
+ * For a JavaScript app, [webRoot] is the directory of the app.
+ */
+@Serializable
+@SerialName("browser")
+internal data class BrowserLaunchConfiguration(
+    val mode: Mode? = null,
+    val url: String? = null,
+    val webRoot: String? = null,
+    val browser: String? = null,
+) : LaunchConfiguration()
+
 @Serializable
 internal enum class Mode {
     @SerialName("Debug")

@@ -108,6 +108,16 @@
                     icon="AllIcons.Actions.RestartDebugger">
                 <override-text place="GoToAction"/>
             </action>
+            <action id="Aspire.Resource.DebugInBrowser"
+                    class="com.jetbrains.aspire.actions.dashboard.resource.DebugInBrowserResourceAction"
+                    icon="AllIcons.Actions.StartDebugger">
+                <override-text place="GoToAction"/>
+            </action>
+            <action id="Aspire.Resource.StopBrowserDebug"
+                    class="com.jetbrains.aspire.actions.dashboard.resource.StopBrowserDebugResourceAction"
+                    icon="AllIcons.Actions.Cancel">
+                <override-text place="GoToAction"/>
+            </action>
             <action id="Aspire.Resource.Rebuild"
                     class="com.jetbrains.aspire.actions.dashboard.resource.RebuildResourceAction"
                     icon="AllIcons.Actions.Rebuild">
