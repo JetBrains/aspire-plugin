@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BlazorWasmApp/BlazorWasmApp.csproj" />
+  <Project Path="BlazorWasmStandaloneAspireApp.AppHost/BlazorWasmStandaloneAspireApp.AppHost.csproj" />
+</Solution>
