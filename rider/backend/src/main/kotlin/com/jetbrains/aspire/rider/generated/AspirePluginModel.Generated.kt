@@ -71,7 +71,7 @@ class AspirePluginModel private constructor(
         private val __GetReferencedProjectsFromAppHostResponseNullableSerializer = GetReferencedProjectsFromAppHostResponse.nullable()
         private val __GetProjectsTargetFrameworksResponseNullableSerializer = GetProjectsTargetFrameworksResponse.nullable()
         
-        const val serializationHash = 5948218541917116147L
+        const val serializationHash = 7696780576105108070L
         
     }
     override val serializersOwner: ISerializersOwner get() = AspirePluginModel
@@ -247,7 +247,7 @@ data class AspireHostEnvironmentVariable (
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:102]
+ * #### Generated from [AspirePluginModel.kt:103]
  */
 data class AspireRdResource (
     val name: String,
@@ -352,7 +352,7 @@ data class AspireRdResource (
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:136]
+ * #### Generated from [AspirePluginModel.kt:137]
  */
 data class AspireRdResourceCommand (
     val name: String,
@@ -427,7 +427,7 @@ data class AspireRdResourceCommand (
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:139]
+ * #### Generated from [AspirePluginModel.kt:140]
  */
 enum class AspireRdResourceCommandState {
     Enabled, 
@@ -453,7 +453,7 @@ enum class AspireRdResourceCommandState {
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:127]
+ * #### Generated from [AspirePluginModel.kt:128]
  */
 enum class AspireRdResourceHealthStatus {
     Healthy, 
@@ -492,6 +492,7 @@ enum class AspireRdResourceKind {
     Postgres, 
     SqlServer, 
     AzureStorageResource, 
+    BlazorWasmApp, 
     Unknown;
     
     companion object : IMarshaller<AspireRdResourceKind> {
@@ -513,7 +514,7 @@ enum class AspireRdResourceKind {
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:106]
+ * #### Generated from [AspirePluginModel.kt:107]
  */
 enum class AspireRdResourceState {
     Building, 
@@ -548,7 +549,7 @@ enum class AspireRdResourceState {
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:120]
+ * #### Generated from [AspirePluginModel.kt:121]
  */
 enum class AspireRdResourceStateStyle {
     Success, 
@@ -601,7 +602,7 @@ enum class AspireRdSessionLaunchMode {
 
 
 /**
- * #### Generated from [AspirePluginModel.kt:96]
+ * #### Generated from [AspirePluginModel.kt:97]
  */
 data class ExecuteResourceCommandRequest (
     val resourceName: String,

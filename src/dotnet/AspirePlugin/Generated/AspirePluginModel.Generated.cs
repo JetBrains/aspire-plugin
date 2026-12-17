@@ -158,7 +158,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
     public static  CtxWriteDelegate<GetReferencedProjectsFromAppHostResponse> WriteGetReferencedProjectsFromAppHostResponseNullable = GetReferencedProjectsFromAppHostResponse.Write.NullableClass();
     public static  CtxWriteDelegate<GetProjectsTargetFrameworksResponse> WriteGetProjectsTargetFrameworksResponseNullable = GetProjectsTargetFrameworksResponse.Write.NullableClass();
     
-    protected override long SerializationHash => 5948218541917116147L;
+    protected override long SerializationHash => 7696780576105108070L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -305,7 +305,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:102</p>
+  /// <p>Generated from: AspirePluginModel.kt:103</p>
   /// </summary>
   public sealed class AspireRdResource : IPrintable, IEquatable<AspireRdResource>
   {
@@ -458,7 +458,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:136</p>
+  /// <p>Generated from: AspirePluginModel.kt:137</p>
   /// </summary>
   public sealed class AspireRdResourceCommand : IPrintable, IEquatable<AspireRdResourceCommand>
   {
@@ -560,7 +560,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:139</p>
+  /// <p>Generated from: AspirePluginModel.kt:140</p>
   /// </summary>
   public enum AspireRdResourceCommandState {
     Enabled,
@@ -570,7 +570,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:127</p>
+  /// <p>Generated from: AspirePluginModel.kt:128</p>
   /// </summary>
   public enum AspireRdResourceHealthStatus {
     Healthy,
@@ -593,12 +593,13 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
     Postgres,
     SqlServer,
     AzureStorageResource,
+    BlazorWasmApp,
     Unknown
   }
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:106</p>
+  /// <p>Generated from: AspirePluginModel.kt:107</p>
   /// </summary>
   public enum AspireRdResourceState {
     Building,
@@ -617,7 +618,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:120</p>
+  /// <p>Generated from: AspirePluginModel.kt:121</p>
   /// </summary>
   public enum AspireRdResourceStateStyle {
     Success,
@@ -638,7 +639,7 @@ namespace JetBrains.Rider.Aspire.Plugin.Generated
   
   
   /// <summary>
-  /// <p>Generated from: AspirePluginModel.kt:96</p>
+  /// <p>Generated from: AspirePluginModel.kt:97</p>
   /// </summary>
   public sealed class ExecuteResourceCommandRequest : IPrintable, IEquatable<ExecuteResourceCommandRequest>
   {

@@ -22,6 +22,7 @@ internal class DotNetAspireResourceIconProvider : AspireResourceIconProvider {
         }
 
         ResourceKind.AzureStorageResource -> ReSharperIcons.AzureStorage.MicrosoftStorageAzuriteDefault
+        ResourceKind.BlazorWasmApp -> RiderIcons.Templates.TemplateBlazor
         else -> null
     }
 }

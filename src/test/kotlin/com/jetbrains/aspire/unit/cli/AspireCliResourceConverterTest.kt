@@ -113,6 +113,7 @@ internal class AspireCliResourceConverterTest {
     @CsvSource("Project, Project", "Container, Container", "Executable, Executable", "Parameter, Parameter",
                "ExternalService, ExternalService", "MongoDBDatabaseResource, MongoDB", "MySqlDatabaseResource, MySql",
                "PostgresDatabaseResource, Postgres", "SqlServerDatabaseResource, SqlServer", "AzureStorageResource, AzureStorageResource",
+               "BlazorWasmApp, BlazorWasmApp",
                "FutureType, Unknown")
     fun `resource types include database aliases and unknown types`(type: String, expected: ResourceKind) {
         val resource = AspireCliResource("resource", resourceType = type)

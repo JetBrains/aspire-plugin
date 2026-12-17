@@ -13,6 +13,7 @@ internal fun mapResourceKind(type: String): ResourceKind = when (type) {
     "PostgresDatabaseResource" -> ResourceKind.Postgres
     "SqlServerDatabaseResource" -> ResourceKind.SqlServer
     "AzureStorageResource" -> ResourceKind.AzureStorageResource
+    "BlazorWasmApp" -> ResourceKind.BlazorWasmApp
     else -> ResourceKind.Unknown
 }
 

@@ -90,6 +90,7 @@ object AspirePluginModel : Ext(SolutionModel.Solution) {
         +"Postgres"
         +"SqlServer"
         +"AzureStorageResource"
+        +"BlazorWasmApp"
         +"Unknown"
     }
 

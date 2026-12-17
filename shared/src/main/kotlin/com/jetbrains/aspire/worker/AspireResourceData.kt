@@ -63,6 +63,7 @@ enum class ResourceKind {
     Postgres,
     SqlServer,
     AzureStorageResource,
+    BlazorWasmApp,
     Unknown
 }
 
