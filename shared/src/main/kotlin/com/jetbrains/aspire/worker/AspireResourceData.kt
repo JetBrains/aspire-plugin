@@ -70,6 +70,7 @@ enum class ResourceKind {
 @Serializable
 enum class ResourceLaunchConfigurationType {
     Project,
+    ProjectWithExternalBuild,
     AzureFunctions,
     Unknown
 }

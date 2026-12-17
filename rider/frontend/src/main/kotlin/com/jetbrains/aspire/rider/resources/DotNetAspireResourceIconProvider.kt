@@ -15,7 +15,8 @@ internal class DotNetAspireResourceIconProvider : AspireResourceIconProvider {
         containerImage: String?
     ) = when (type) {
         ResourceKind.Project -> when (configurationType) {
-            ResourceLaunchConfigurationType.Project -> RiderIcons.RunConfigurations.DotNetProject
+            ResourceLaunchConfigurationType.Project,
+            ResourceLaunchConfigurationType.ProjectWithExternalBuild -> RiderIcons.RunConfigurations.DotNetProject
             ResourceLaunchConfigurationType.AzureFunctions -> ReSharperIcons.AzureFrontend.FunctionAppTemplateAzureFunc
             ResourceLaunchConfigurationType.Unknown -> RiderIcons.RunConfigurations.DotNetProject
         }

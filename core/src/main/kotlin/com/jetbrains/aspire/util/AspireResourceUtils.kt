@@ -20,7 +20,8 @@ internal fun mapResourceTerminalEnabled(enabled: String): Boolean =
     enabled.trim().equals("true", ignoreCase = true)
 
 internal fun mapLaunchConfigurationType(type: String): ResourceLaunchConfigurationType = when (type) {
-    "project", "project-with-external-build.v1" -> ResourceLaunchConfigurationType.Project
+    "project" -> ResourceLaunchConfigurationType.Project
+    "project-with-external-build.v1" -> ResourceLaunchConfigurationType.ProjectWithExternalBuild
     "azure-functions" -> ResourceLaunchConfigurationType.AzureFunctions
     else -> ResourceLaunchConfigurationType.Unknown
 }
