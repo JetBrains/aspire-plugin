@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `PluginException` on IDE startup: the "Aspire CLI Configuration..." action cannot be added to the `ServiceView.AddService` group
+
 ## [2.10.3] - 2026-12-17
 
 ### Fixed
