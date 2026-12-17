@@ -47,15 +47,6 @@ private val supportedProjectTypes = listOf(
     RdProjectType.Wpf
 )
 
-internal fun getProjectType(entity: ProjectModelEntity): RdProjectType? {
-    val descriptor = entity.descriptor
-    return if (descriptor is RdProjectDescriptor) {
-        descriptor.specificType
-    } else {
-        null
-    }
-}
-
 internal fun ProjectModelEntity.isAspireOrchestrationSupported(): Boolean {
     if (isAspireHostProject() || isAspireSharedProject()) return false
 

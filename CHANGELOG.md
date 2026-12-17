@@ -7,6 +7,7 @@
 ### Fixed
 
 - [RIDER-146335](https://youtrack.jetbrains.com/issue/RIDER-146335) Blazor WebAssembly debugger does not attach in Aspire project registered with AddDotnetProject
+- Blazor WebAssembly debugger does not attach to a standalone Blazor WebAssembly project on .NET 11
 
 ## [2.10.2] - 2026-12-10
 

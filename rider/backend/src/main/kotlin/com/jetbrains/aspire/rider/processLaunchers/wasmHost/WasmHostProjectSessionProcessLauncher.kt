@@ -2,19 +2,24 @@ package com.jetbrains.aspire.rider.processLaunchers.wasmHost
 
 import com.intellij.execution.process.ProcessListener
 import com.intellij.ide.browsers.StartBrowserSettings
+import com.intellij.openapi.components.serviceAsync
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.diagnostic.trace
 import com.intellij.openapi.project.Project
+import com.intellij.platform.backend.workspace.WorkspaceModel
 import com.jetbrains.aspire.rider.processLaunchers.DotNetProjectSessionExecutableFactory
 import com.jetbrains.aspire.rider.processLaunchers.DotNetSessionWithHotReloadProcessLauncher
 import com.jetbrains.aspire.rider.processLaunchers.SessionExecutable
 import com.jetbrains.aspire.rider.processLaunchers.SessionProcessLaunchConfiguration
 import com.jetbrains.aspire.rider.run.AspireRiderRunConfiguration
 import com.jetbrains.aspire.rider.util.findRunnableProjectByPath
+import com.jetbrains.aspire.rider.util.getProjectType
 import com.jetbrains.rd.util.lifetime.Lifetime
+import com.jetbrains.rider.model.RdProjectType
 import com.jetbrains.rider.model.RunnableProjectKind
 import com.jetbrains.rider.nuget.PackageVersionResolution
 import com.jetbrains.rider.nuget.RiderNuGetInstalledPackageCheckerHost
+import com.jetbrains.rider.projectView.workspace.getProjectModelEntities
 import com.jetbrains.rider.run.aspire.WasmHostHotReloadConfigurationExtension
 import com.jetbrains.rider.run.configurations.RunnableProjectKinds
 import com.jetbrains.rider.runtime.DotNetExecutable
@@ -27,7 +32,6 @@ import kotlin.io.path.absolutePathString
  */
 internal class WasmHostProjectSessionProcessLauncher : DotNetSessionWithHotReloadProcessLauncher() {
     companion object {
-        private const val DEV_SERVER_NUGET = "Microsoft.AspNetCore.Components.WebAssembly.DevServer"
         private const val SERVER_NUGET = "Microsoft.AspNetCore.Components.WebAssembly.Server"
 
         private val LOG = logger<WasmHostProjectSessionProcessLauncher>()
@@ -48,10 +52,29 @@ internal class WasmHostProjectSessionProcessLauncher : DotNetSessionWithHotReloa
             return false
         }
 
-        val projectPathString = projectPath.absolutePathString()
+        return isBlazorWasmProject(projectPath, project) || hostsBlazorWasmClient(projectPath, project)
+    }
+
+    /**
+     * Checks whether the project is a standalone Blazor WebAssembly app.
+     *
+     * Rider sets the [RdProjectType.BlazorWasm] type for a project that uses the `Microsoft.NET.Sdk.BlazorWebAssembly` SDK.
+     * The SDK is the same in all .NET versions.
+     * The development server package is not the same: .NET 10 and earlier use `WebAssembly.DevServer`, and .NET 11 uses `Components.Gateway`.
+     */
+    private suspend fun isBlazorWasmProject(projectPath: Path, project: Project): Boolean {
+        val projectEntities = project.serviceAsync<WorkspaceModel>().getProjectModelEntities(projectPath, project)
+        return projectEntities.any { it.getProjectType() == RdProjectType.BlazorWasm }
+    }
+
+    /**
+     * Checks whether the project is the server of a Blazor Web App that hosts a WebAssembly client.
+     *
+     * The server needs the [SERVER_NUGET] package for the WebAssembly render mode.
+     */
+    private suspend fun hostsBlazorWasmClient(projectPath: Path, project: Project): Boolean {
         val nugetChecker = RiderNuGetInstalledPackageCheckerHost.getInstance(project)
-        return nugetChecker.isPackageInstalled(PackageVersionResolution.EXACT, projectPathString, DEV_SERVER_NUGET) ||
-                nugetChecker.isPackageInstalled(PackageVersionResolution.EXACT, projectPathString, SERVER_NUGET)
+        return nugetChecker.isPackageInstalled(PackageVersionResolution.EXACT, projectPath.absolutePathString(), SERVER_NUGET)
     }
 
     override fun getRunProfile(
