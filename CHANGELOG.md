@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.10.4] - 2026-12-18
+
 ### Fixed
 
 - `PluginException` on IDE startup: the "Aspire CLI Configuration..." action cannot be added to the `ServiceView.AddService` group
@@ -901,7 +903,8 @@
 
 - Support for running and debugging of Aspire projects
 
-[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.3...HEAD
+[Unreleased]: https://github.com/JetBrains/aspire-plugin/compare/2.10.4...HEAD
+[2.10.4]: https://github.com/JetBrains/aspire-plugin/compare/2.10.3...2.10.4
 [2.10.3]: https://github.com/JetBrains/aspire-plugin/compare/2.10.2...2.10.3
 [2.10.2]: https://github.com/JetBrains/aspire-plugin/compare/2.10.1...2.10.2
 [2.10.1]: https://github.com/JetBrains/aspire-plugin/compare/2.10.0...2.10.1
